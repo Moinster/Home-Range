@@ -1,0 +1,52 @@
+
+Label { color: rgb(240,243,238); -unity-font-style: normal; padding: 0; margin: 0; }
+.pill { background-color: rgba(14,22,18,0.72); border-radius: 18px; padding: 8px 16px; }
+.dot { font-size: 13px; margin-right: 8px; } .status { font-size: 15px; }
+.corner { font-size: 13px; color: rgba(255,255,255,0.85); background-color: rgba(14,22,18,0.55); border-radius: 12px; padding: 4px 10px; }
+.panel { background-color: rgba(14,22,18,0.76); border-radius: 14px; padding: 18px 20px; }
+.title { white-space: normal; font-size: 17px; color: rgba(240,243,238,0.8); margin-bottom: 4px; }
+.big { font-size: 50px; -unity-font-style: bold; } .biglabel { font-size: 13px; color: rgba(240,243,238,0.65); margin-top: -6px; }
+.sub { font-size: 16px; margin-top: 10px; margin-bottom: 8px; color: rgb(170,220,150); }
+.row { border-top-width: 1px; border-top-color: rgba(255,255,255,0.09); padding: 3px 0; } .k { font-size: 14px; color: rgba(240,243,238,0.65); } .v { font-size: 14px; }
+.bar { background-color: rgba(14,22,18,0.72); border-radius: 14px; padding: 8px 10px; }
+.btn, .seg, .optrow, .row, .menutitle, .note, .para, .field { flex-shrink: 0; } .btn { background-color: rgba(0,0,0,0); border-width: 0; border-radius: 9px; padding: 8px 12px; margin: 0 1px; font-size: 15px; color: rgba(240,243,238,0.85); }
+.btn:hover { background-color: rgba(255,255,255,0.12); } .on { background-color: rgb(236,240,232); color: rgb(20,30,24); } .on:hover { background-color: rgb(255,255,255); } .accent { background-color: rgb(74,132,66); color: rgb(255,255,255); margin-left: 10px; }
+.accent:hover { background-color: rgb(90,152,80); }
+.menubtn { background-color: rgba(14,22,18,0.72); border-radius: 18px; padding: 8px 18px; margin: 0 8px 0 0; } .menubtn:hover { background-color: rgba(44,58,50,0.85); }
+.scrim { background-color: rgba(6,10,8,0.5); }
+.card { background-color: rgba(14,22,18,0.94); border-radius: 18px; padding: 26px 30px; width: 560px; }
+.menutitle { font-size: 26px; -unity-font-style: bold; white-space: normal; margin-bottom: 14px; }
+.item { font-size: 18px; padding: 12px 16px; margin: 3px 0; -unity-text-align: middle-left; background-color: rgba(255,255,255,0.06); }
+.item:hover { background-color: rgba(255,255,255,0.16); } .item:disabled { opacity: 0.45; }
+.resume { margin-top: 26px; background-color: rgb(74,132,66); color: rgb(255,255,255); } .resume:hover { background-color: rgb(90,152,80); }
+.exit { margin-top: 8px; background-color: rgba(190,70,60,0.35); } .exit:hover { background-color: rgba(205,80,70,0.7); }
+.optrow { padding: 8px 0; border-bottom-width: 1px; border-bottom-color: rgba(255,255,255,0.08); } .optlabel { font-size: 16px; }
+.note { font-size: 13px; color: rgba(240,243,238,0.65); margin: 6px 0 8px 0; white-space: normal; }
+.nav { background-color: rgba(14,22,18,0.72); border-radius: 18px; padding: 2px 5px; } .tab { font-size: 14px; padding: 6px 11px; border-radius: 15px; }
+.pill { margin-left: 8px; } .club { padding: 8px 10px; }
+.toast { background-color: rgb(236,240,232); color: rgb(20,30,24); font-size: 15px; padding: 10px 18px; border-radius: 10px; }
+.page { background-color: rgba(14,22,18,0.95); border-radius: 16px; padding: 18px 10px 14px 24px; }
+.h1 { white-space: normal; font-size: 26px; -unity-font-style: bold; margin-bottom: 6px; } .h2 { font-size: 18px; -unity-font-style: bold; margin: 16px 0 8px 0; }
+.para { font-size: 14px; white-space: normal; margin: 3px 0; color: rgba(240,243,238,0.88); } .dim { font-size: 14px; color: rgba(240,243,238,0.65); white-space: normal; margin: 0 8px; } .dimsmall { font-size: 11px; color: rgba(240,243,238,0.6); margin-left: 5px; }
+.filters { margin: 4px 0; } .chartcard { background-color: rgba(255,255,255,0.045); border-radius: 12px; padding: 12px 16px; margin: 0 12px 12px 0; }
+.seg { background-color: rgba(255,255,255,0.07); border-radius: 10px; padding: 2px; align-self: flex-start; } .small { font-size: 13px; padding: 5px 10px; border-radius: 8px; }
+.pick { background-color: rgba(255,255,255,0.09); font-size: 14px; padding: 6px 12px; margin: 2px 6px 2px 0; } .plain { background-color: rgba(255,255,255,0.09); font-size: 14px; padding: 7px 14px; margin: 2px 6px 2px 0; } .plain:hover { background-color: rgba(255,255,255,0.18); }
+.tiny { font-size: 12px; padding: 3px 8px; margin: 1px 4px 1px 0; background-color: rgba(255,255,255,0.09); } .danger { background-color: rgba(190,70,60,0.55); font-size: 14px; padding: 7px 14px; margin: 2px 0 2px 6px; } .danger:hover { background-color: rgba(205,80,70,0.85); }
+.list { background-color: rgb(30,42,36); border-radius: 10px; padding: 5px; border-width: 1px; border-color: rgba(255,255,255,0.18); } .listitem { -unity-text-align: middle-left; font-size: 14px; padding: 8px 12px; height: 34px; }
+.table { margin: 4px 0; } .thead { border-bottom-width: 1px; border-bottom-color: rgba(255,255,255,0.22); padding: 4px 0; } .tr { border-bottom-width: 1px; border-bottom-color: rgba(255,255,255,0.07); padding: 4px 0; } .clickable:hover { background-color: rgba(255,255,255,0.09); } .sel { background-color: rgba(255,255,255,0.15); } .faded { opacity: 0.45; }
+.th { font-size: 12px; color: rgba(240,243,238,0.6); } .td { font-size: 13px; } .swatch { width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; flex-shrink: 0; }
+.axis { font-size: 11px; color: rgba(240,243,238,0.65); } .axisv { font-size: 12px; }
+.three .big { font-size: 36px; }
+.tight .small { padding: 5px 8px; } .starttitle { font-size: 46px; -unity-font-style: bold; } .startsub { font-size: 18px; margin: 2px 0 26px 0; color: rgba(240,243,238,0.75); }
+.tile { width: 300px; min-height: 170px; margin: 0 12px; padding: 24px; border-radius: 16px; background-color: rgba(24,40,32,0.95); align-items: flex-start; justify-content: flex-end; border-width: 1px; border-color: rgba(255,255,255,0.14); } .tile:hover { background-color: rgb(52,100,56); }
+.tiletitle { font-size: 26px; -unity-font-style: bold; white-space: normal; -unity-text-align: upper-left; max-width: 100%; } .coursename { font-size: 19px; -unity-font-style: bold; white-space: normal; } .courseplace { font-size: 14px; white-space: normal; color: rgba(240,243,238,0.8); margin-top: 2px; } .coursetag { font-size: 13px; white-space: normal; color: rgb(150,205,140); margin-top: 2px; } .tiletext { font-size: 15px; white-space: normal; -unity-text-align: upper-left; color: rgba(240,243,238,0.8); margin-top: 6px; }
+.fact { width: 118px; margin: 6px 0; } .factv { font-size: 30px; -unity-font-style: bold; } .fact .biglabel { margin-top: -2px; } .bigunit { font-size: 16px; margin: 0 0 9px 8px; }
+.mxclub { width: 36px; font-size: 15px; -unity-font-style: bold; } .mxhead { font-size: 13px; -unity-text-align: middle-center; color: rgba(240,243,238,0.7); margin-bottom: 3px; }
+.cell { background-color: rgba(255,255,255,0.07); margin: 2px; padding: 6px 0; align-items: center; } .cellv { font-size: 22px; -unity-font-style: bold; } .cellk { font-size: 11px; color: rgba(240,243,238,0.65); } .cell.on { background-color: rgb(74,132,66); } .cell.on:hover { background-color: rgb(90,152,80); }
+.bagcard { width: 480px; height: 118px; margin: 0 12px 12px 0; padding: 12px 16px 0 16px; border-radius: 12px; background-color: rgba(255,255,255,0.06); align-items: stretch; justify-content: flex-start; } .bagcard:hover { background-color: rgba(255,255,255,0.12); } .bagcard:hover:active { background-color: rgba(255,255,255,0.18); } .bagcard:active { background-color: rgba(255,255,255,0.18); } .bagcard.on, .bagcard.on:hover, .bagcard.on:hover:active { background-color: rgba(74,132,66,0.42); } .bagcard.on Label { color: rgb(240,243,238); }
+.bagname { width: 92px; font-size: 32px; -unity-font-style: bold; -unity-text-align: middle-left; } .bagmake { font-size: 17px; -unity-font-style: bold; -unity-text-align: middle-left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bagsub { font-size: 13px; -unity-text-align: middle-left; color: rgba(240,243,238,0.65); }
+.bagfar { font-size: 32px; -unity-font-style: bold; } .bagyd { font-size: 12px; margin: 0 0 6px 4px; color: rgba(240,243,238,0.65); } .bagchev { font-size: 22px; margin-left: 12px; color: rgba(240,243,238,0.55); } .bagrail { height: 7px; border-radius: 4px; background-color: rgba(255,255,255,0.1); margin-top: 11px; } .bagbar { height: 7px; border-radius: 4px; background-color: rgb(95,190,90); }
+.tip { border-left-width: 3px; padding: 4px 0 6px 10px; margin: 6px 0; border-left-color: rgb(120,180,240); } .tip-warn { border-left-color: rgb(255,189,92); } .tip-good { border-left-color: rgb(115,217,128); } .tiptitle { font-size: 15px; -unity-font-style: bold; }
+.sess { padding: 8px 10px; margin: 3px 0; align-items: flex-start; } .sessname { font-size: 14px; white-space: normal; -unity-text-align: upper-left; } .sess.on Label { color: rgb(20,30,24); } .sess .dimsmall { margin-left: 0; }
+.field { margin: 2px 6px 2px 0; } .field .unity-base-text-field__input { background-color: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.2); border-radius: 8px; color: rgb(240,243,238); font-size: 14px; padding: 6px 10px; white-space: normal; -unity-text-align: upper-left; --unity-cursor-color: rgb(240,243,238); --unity-selection-color: rgba(108,184,255,0.4); }
+.unity-scroller--vertical { width: 10px; border-width: 0; background-color: rgba(0,0,0,0); } .unity-scroller--vertical .unity-scroller__low-button, .unity-scroller--vertical .unity-scroller__high-button { display: none; } .unity-scroller--vertical .unity-scroller__slider { margin: 0; } .unity-scroller--vertical .unity-base-slider__tracker { background-color: rgba(0,0,0,0); border-width: 0; } .unity-scroller--vertical .unity-base-slider__dragger { background-color: rgba(255,255,255,0.28); border-width: 0; border-radius: 4px; width: 7px; left: 1px; }

@@ -1,0 +1,8 @@
+{
+  "name": "com.homerange.kit",
+  "version": "1.0.0",
+  "displayName": "Home Range course kit",
+  "description": "Opens and saves Home Range golf courses as .glb files.",
+  "unity": "2022.3",
+  "dependencies": { "com.unity.nuget.newtonsoft-json": "3.2.1", "com.unity.modules.terrain": "1.0.0" }
+}

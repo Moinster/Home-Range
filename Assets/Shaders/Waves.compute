@@ -1,0 +1,61 @@
+// The water's movement. Four square tiles of waves, each with its own range of sizes, worked out anew every frame from the wind:
+// tile 0 and 1 are the ripples of ponds and creeks (and lie on top of the sea's waves), 2 and 3 the sea's own waves.
+// A fifth small patch follows a ball that fell in: real rings that spread and come back from the banks.
+#pragma kernel Seed
+#pragma kernel Move
+#pragma kernel Turn
+#pragma kernel Finish
+#pragma kernel Rings
+#define N 256
+#define TILES 4
+static const float Pi2 = 6.2831853;
+RWTexture2DArray<float4> _Seeds, _Work; RWTexture2DArray<float4> _Out; float4 _Tile[TILES];     // size in metres, smallest and largest wave number, how far the wind has blown over the water (metres)
+float4 _Blow;                   // direction the wind goes (x, z), speed in metres a second, time
+int _Axis;
+
+float2 Mul(float2 a, float2 b) { return float2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+uint Mix(uint v) { v = v * 747796405u + 2891336453u; v = ((v >> ((v >> 28u) + 4u)) ^ v) * 277803737u; return (v >> 22u) ^ v; }
+float2 Gauss(uint3 p) { uint s = Mix(p.x + Mix(p.y + Mix(p.z + 17u))), t = Mix(s); float a = (s + 1.0) / 4294967808.0, b = t / 4294967296.0; return sqrt(-2 * log(a)) * float2(cos(Pi2 * b), sin(Pi2 * b)); }
+float2 WaveOf(int2 p, float size) { return float2(p.x < N / 2 ? p.x : p.x - N, p.y < N / 2 ? p.y : p.y - N) * Pi2 / size; }
+float Pace(float k) { return sqrt(9.81 * k + 7.4e-5 * k * k * k); }            // gravity moves long waves, surface tension the short ones
+// How much energy a wave of this size and direction gets (the JONSWAP measurements: wind over a limited stretch of water)
+float Energy(float2 k, float4 tile)
+{
+    float q = length(k); if (q < tile.y || q >= tile.z) return 0; float u = _Blow.z, far = tile.w, w = Pace(q), top = 22 * pow(96.2 / (u * far), .3333), a = .076 * pow(u * u / (far * 9.81), .22);
+    float s = w <= top ? .07 : .09, peak = pow(3.3, exp(-(w - top) * (w - top) / (2 * s * s * top * top))), e = a * 96.2 / pow(w, 5) * exp(-1.25 * pow(top / w, 4)) * peak, slope = (9.81 + 2.22e-4 * q * q) / (2 * w);
+    float c = dot(k / q, _Blow.xy), wide = lerp(.22, .5, saturate(q / 40)); float way = lerp(pow(saturate(c * .5 + .5), 6) * 1.1, .5, wide) / 3.14159; return e * slope / q * way * exp(-q * q * 1.2e-5);
+}
+[numthreads(8, 8, 1)] void Seed(uint3 p : SV_DispatchThreadID)
+{
+    float4 t = _Tile[p.z]; float2 k = WaveOf(p.xy, t.x); float d = Pi2 / t.x; uint3 o = uint3((N - p.xy) % N, p.z);
+    float2 a = Gauss(p) * sqrt(Energy(k, t) * .5) * d, b = Gauss(o) * sqrt(Energy(-k, t) * .5) * d; _Seeds[p] = float4(a, b.x, -b.y);
+}
+[numthreads(8, 8, 1)] void Move(uint3 p : SV_DispatchThreadID)
+{
+    float2 k = WaveOf(p.xy, _Tile[p.z].x); float w = Pace(length(k)) * _Blow.w; float2 e = float2(cos(w), sin(w)); float4 s = _Seeds[p]; float2 h = Mul(s.xy, float2(e.x, -e.y)) + Mul(s.zw, e);
+    float2 ih = float2(-h.y, h.x); _Work[p] = float4(ih * k.x - h * k.y, h);              // both slopes share one transform: one is its real part, the other its imaginary part
+}
+groupshared float4 line_[2][N];
+[numthreads(N, 1, 1)] void Turn(uint3 g : SV_GroupID, uint i : SV_GroupIndex)
+{
+    uint3 at = _Axis == 0 ? uint3(i, g.x, g.y) : uint3(g.x, i, g.y); line_[0][i] = _Work[at]; GroupMemoryBarrierWithGroupSync();
+    [unroll] for (uint s = 0; s < 8; s++)
+    {
+        uint n = 1u << s, from = s & 1u;
+        if (i < N / 2) { uint k = i & (n - 1u), o = ((i - k) << 1) + k; float4 a = line_[from][i], b = line_[from][i + N / 2]; float r = 3.14159265 * k / n; float2 c = float2(cos(r), sin(r)); b = float4(Mul(b.xy, c), Mul(b.zw, c)); line_[1 - from][o] = a + b; line_[1 - from][o + n] = a - b; }
+        GroupMemoryBarrierWithGroupSync();
+    }
+    _Work[at] = line_[0][i];
+}
+[numthreads(8, 8, 1)] void Finish(uint3 p : SV_DispatchThreadID) { float4 v = _Work[p]; _Out[p] = float4(v.xy, v.z, dot(v.xy, v.xy)); }      // the square tells far away how rough the water is within one pixel
+
+RWTexture2D<float2> _RingTo; Texture2D<float2> _RingFrom; float4 _Drop, _RingAt;      // _Drop: x, z in the patch (0-1), radius, depth; _RingAt: corner x, z, size, stiffness
+Texture2D<float2> _Bank; SamplerState sampler_LinearClamp; float4 _BankAt;            // the shore map: west edge, south edge, size
+float2 R(int2 p) { return _RingFrom[clamp(p, 0, N - 1)]; }
+[numthreads(8, 8, 1)] void Rings(uint3 q : SV_DispatchThreadID)
+{
+    int2 p = q.xy; float2 v = R(p); float around = (R(p + int2(1, 0)).x + R(p - int2(1, 0)).x + R(p + int2(0, 1)).x + R(p - int2(0, 1)).x) * .2 + (R(p + 1).x + R(p - 1).x + R(p + int2(1, -1)).x + R(p + int2(-1, 1)).x) * .05;
+    float speed = (v.y + (around - v.x) * _RingAt.w) * .998, h = (v.x + speed) * .9995; float2 u = (p + .5) / N; float r = length((u - _Drop.xy) * _RingAt.z) / max(_Drop.z, .001); h += _Drop.w * (r * r - 1) * exp(-r * r) ;
+    float2 side = min(u, 1 - u); float open = smoothstep(0, .09, min(side.x, side.y)); speed *= lerp(.9, 1, open); h *= lerp(.94, 1, open);      // no rings come back from the edge of the patch
+    if (_Bank.SampleLevel(sampler_LinearClamp, (_RingAt.xy + u * _RingAt.z - _BankAt.xy) / _BankAt.z, 0).x < .5) h = speed = 0; _RingTo[p] = float2(h, speed);
+}

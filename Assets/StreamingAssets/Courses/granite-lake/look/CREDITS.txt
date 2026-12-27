@@ -1,0 +1,5 @@
+Granite Lake: sources
+Scanned models and textures: Poly Haven (polyhaven.com), CC0
+More textures (bark, leaves, grass): ambientCG (ambientcg.com), CC0
+Shape of the far peaks: elevation data from the US Geological Survey, by way of AWS Terrain Tiles
+No CC-BY material was used, so no credit is required. The land, lodge, aspens, signs, flag and course are made for this course.

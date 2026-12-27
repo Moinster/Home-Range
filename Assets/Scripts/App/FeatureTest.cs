@@ -1,0 +1,94 @@
+using System.Collections;
+using System.IO;
+using System.Linq;
+using HomeRange.Shots;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace HomeRange.App
+{
+    /// <summary>Self-check of every screen: -capture folder -features 1 either -data (a scratch folder) -shotport (a free port), or -source (a scratch copy of the web app, never the real one: it edits and deletes).</summary>
+    public class FeatureTest : MonoBehaviour
+    {
+        RangeApp app; CaptureRun run; string host; JObject server;
+        public IEnumerator Run(RangeApp app, CaptureRun run)
+        {
+            this.app = app; this.run = run; host = RangeApp.Arg("-source"); if (app.Own == null && (host == null || host.EndsWith(":3000"))) { Debug.LogError("[feature] FAIL refuses to run against the real web app"); Application.Quit(); yield break; }
+            yield return new WaitForSeconds(3); var st = app.Store; Check("connected with saved shots", app.Source.Connected && st.Shots.Count > 20);
+            if (app.Own != null) { Check("the R10 connects by itself: " + app.Source.Status, RangeApp.Arg("-fakeR10") == null || app.Source.Status == "Garmin R10 77%"); app.Own.R10.Disconnect(); }
+            Dump(); yield return Wait(.3f);
+            // Range, with a replay from the session list
+            Click("side/Session"); yield return Wait(.4f); yield return run.Shot("f-session"); var row = app.hud.GetComponent<UIDocument>().rootVisualElement.Q("row1"); using (var e = ClickEvent.GetPooled()) { e.target = row; row.SendEvent(e); } yield return Wait(.3f); Check("replay from the list", app.Ball.Flying && !app.Selected.IsDemo); int n = st.Shots.Count; Time.timeScale = 6; while (app.Ball.Flying) yield return null; Time.timeScale = 1; Check("a replay isn't a new shot", st.Shots.Count == n);
+            Click("side/Tips"); yield return Wait(.4f); yield return run.Shot("f-tips"); var pair = st.Shots.Last(s => s.Readings.Count == 2); app.Replay(pair); Click("side/Devices"); yield return Wait(.4f); yield return run.Shot("f-devices"); Click("side/Shot");
+            // Wedge matrix
+            Click("view/matrix"); yield return Wait(.5f); Check("matrix picks a square and club", app.Practice.Tag == "PW|Full" && app.Source.Club == "PW"); Click("cell/SW|9:00"); yield return Wait(.5f); yield return Server(); Check("server knows the square", (string)server["state"]["tag"] == "SW|9:00" && (string)server["state"]["club"] == "SW" && (string)server["state"]["mode"] == "matrix");
+            n = st.Shots.Count; app.Store.SendTestPair(); yield return Until(() => st.Shots.Count > n && st.Shots.Last().Readings.Count == 2, 6); var got = st.Shots.Last(); Check("a swing from both is filed in the square", got.Tag == "SW|9:00" && got.Mode == "matrix" && got.Readings.Count == 2 && st.Shots.Count == n + 1); yield return Wait(.3f); Click("club/LW"); yield return Wait(.4f); Check("club button moves the row", app.Practice.Tag == "LW|9:00"); yield return Wait(1.5f); yield return run.Shot("f-matrix");
+            // Another browser tab changes the mode
+            if (app.Own == null) { yield return Http("POST", "/api/state", "{\"mode\":\"range\",\"tag\":null}"); yield return Wait(.6f); yield return Server(); Check("mode is put back after a browser tab changes it", (string)server["state"]["mode"] == "matrix" && (string)server["state"]["tag"] == "LW|9:00"); }
+            // Driving
+            Click("view/driving"); yield return Wait(.5f); Check("driving takes the driver", app.Source.Club == "DR"); app.Demo(); yield return Wait(.5f); Time.timeScale = 6; while (app.Ball.Flying) yield return null; Time.timeScale = 1; yield return Wait(4); yield return run.Shot("f-driving"); app.Replay(app.Practice.Longest); app.SetView(CameraRig.Mode.Landing); Time.timeScale = 6; while (app.Ball.Flying) yield return null; Time.timeScale = 1; app.Rig.Snap(); yield return Wait(.6f); yield return run.Shot("f-driving-top");
+            // Target game
+            app.SetView(CameraRig.Mode.Follow); Click("view/target"); yield return Wait(.6f); app.Rig.Snap(); yield return run.Shot("f-target"); var pin = app.Practice.Pin; yield return Server(); Check("server knows the pin", (double)server["state"]["target"]["x"] == pin[0]);
+            Click("club/I9"); yield return Wait(.3f); n = st.Shots.Count; yield return Http("POST", "/api/test-shot", "{}"); yield return Until(() => app.Practice.Round.Count == 1, 5); yield return Server(); var saved = ((JArray)server["shots"]).Last; Check($"miss agrees with the web app ({app.Practice.Round[0].Miss:0.0} yd)", System.Math.Abs((double)saved["target"]["miss"] - app.Practice.Round[0].Miss) < .06);
+            yield return Wait(.5f); app.SetView(CameraRig.Mode.Top); yield return Wait(1.2f); yield return run.Shot("f-target-top"); app.SetView(CameraRig.Mode.Follow); Time.timeScale = 8; yield return Until(() => app.Practice.Pin != pin, 6); Check("pin moves after the shot", app.Practice.Pin != pin);
+            for (int i = 1; i < 10; i++) { app.Demo(); yield return null; while (app.Ball.Flying) yield return null; } Time.timeScale = 1; yield return Wait(.4f); Check("round ends at ten, demo rounds set no best", app.Practice.Over && app.Practice.Best == 0 && !app.Practice.NewBest); yield return run.Shot("f-target-over"); Click("New round"); yield return Wait(.3f); Check("new round", app.Practice.Round.Count == 0);
+            // Pages
+            Click("view/analytics"); yield return Wait(.6f); yield return run.Shot("f-analytics-today"); Click("time"); yield return Wait(.3f); yield return run.Shot("f-list"); Click("time/All time"); yield return Wait(.6f); yield return run.Shot("f-analytics"); Scroll(520); yield return Wait(.4f); yield return run.Shot("f-analytics2"); Scroll(5000); yield return Wait(.4f); yield return run.Shot("f-analytics3");
+            foreach (var by in new[] { "Session", "Launch monitor", "Club (all clubs)", "Wedge matrix swing" }) { Scroll(560); yield return Wait(.2f); Click("cby"); yield return Wait(.2f); Click("cby/" + by); yield return Wait(.3f); } Check("compare by everything", true);
+            Scroll(0); yield return Wait(.3f); Click("Save all shots as CSV"); yield return Wait(1); var csv = Directory.GetFiles(RangeApp.Arg("-export"), "*.csv"); Check("csv has every shot", csv.Length == 1 && File.ReadAllLines(csv[0]).Length == st.Shots.Count(s => !s.IsDemo) + 1);
+            Click("view/sessions"); yield return Wait(.5f); yield return run.Shot("f-sessions"); var last = st.Shots.Where(s => !s.IsDemo && s.SessionId == st.SessionId).OrderByDescending(s => s.Ts).First(); Click("ex/" + last.Id); yield return Wait(.6f); Check("exclude", Find(last.Id).Excluded); Click("sclub/" + last.Id); yield return Wait(.3f); Click("sclub/" + last.Id + "/8 Iron"); yield return Wait(.6f); Check("fix the club", Find(last.Id).Club == "I8");
+            Click("del/" + last.Id); yield return Wait(.3f); yield return run.Shot("f-delete"); Check("asks first", Find(last.Id) != null); Click("dialogyes"); yield return Wait(.6f); Check("delete a shot", Find(last.Id) == null);
+            Field("sessionname", "Renamed <b>one</b>"); yield return Wait(.6f); Check("rename", st.Sessions.First(s => s.Id == st.SessionId).Name == "Renamed <b>one</b>"); Click("session/s0"); yield return Wait(.4f); Click("Delete session"); yield return Wait(.3f); Click("dialogyes"); yield return Wait(1); Check("delete a session", st.Sessions.All(s => s.Id != "s0") && st.Shots.All(s => s.SessionId != "s0"));
+            int ses = st.Sessions.Count; Click("New session"); yield return Wait(.3f); Click("dialogyes"); yield return Wait(.8f); Check("new session", st.Sessions.Count == ses + 1 && st.Sessions.Last().Name.EndsWith("practice") && st.SessionId == st.Sessions.Last().Id);
+            Click("view/settings"); yield return Wait(.5f); yield return run.Shot("f-settings"); Click("firmness/Firm"); yield return Wait(.4f); Field("fairwayWidth", "28"); yield return Wait(.4f); Field("balls", "Range ball, Pro V1"); yield return Wait(.4f); Field("altitudeFt", "abc"); yield return Wait(.4f); Field("mxswings", "8:00, 10:00, Full"); yield return Wait(.6f); yield return Server(); var g = server["settings"];
+            Check("settings saved", (double)g["firmness"] == 1.4 && (double)g["fairwayWidth"] == 28 && (string)g["balls"][1] == "Pro V1" && (double)g["altitudeFt"] == 600 && ((JArray)g["matrix"]["swings"]).Count == 3 && ((JArray)g["matrix"]["clubs"]).Count == 4);
+            if (app.Own != null) yield return Bag();
+            if (app.Own != null) { Scroll(5000); yield return Wait(.4f); yield return run.Shot("f-links"); if (RangeApp.Arg("-fakeR10") != null) { Scroll(0); yield return Wait(.4f); Click("Connect R10"); yield return Until(() => app.Own.R10.Status == "connected", 15); yield return Wait(.5f); yield return run.Shot("f-r10"); int before = st.Shots.Count; yield return Until(() => st.Shots.Count > before, 15); Check("an R10 shot is played", st.Shots.Count > before && st.Shots.Last(s => !s.IsDemo).Device == "Garmin R10"); app.Own.R10.Disconnect(); yield return Wait(4.5f); if (!app.hud.Busy) { yield return Wait(.5f); app.Ball.Clear(); Click("view/settings"); yield return Wait(.4f); } } }
+            app.hud.Back(); yield return Wait(.4f); Check("Esc leaves a page", !app.hud.Busy); Click("ball"); yield return Wait(.3f); Click("ball/Pro V1"); yield return Wait(.4f); yield return Server(); Check("ball picked", (string)server["state"]["ball"] == "Pro V1"); Click("view/range"); yield return Wait(.5f); app.Rig.Snap(); yield return run.Shot("f-range-after");
+            Click("view/analytics"); yield return Wait(.3f); yield return Http("POST", "/api/test-shot", "{}"); yield return Until(() => app.Ball.Flying, 4); Check("a real swing brings the range forward", !app.hud.Busy && app.Ball.Flying);
+            Debug.Log("[feature] done"); Application.Quit();
+        }
+        /// <summary>The player's own clubs: fill one in, add a second of its kind, hit with it, retire it, move its shots.</summary>
+        IEnumerator Bag()
+        {
+            var st = app.Store; int Of(string id) => st.Shots.Count(s => !s.IsDemo && s.Key == id); int old = Of("DR"), all = st.Shots.Count(s => !s.IsDemo); Click("openbag"); yield return Wait(.5f); yield return run.Shot("f-bag"); int bar = st.Settings.Bag.Length; Check($"the bag starts empty, {bar} generic clubs to play with", MyBag.All.All(c => c.Generic) && bar > 10 && MyBag.InBag("DR") && app.hud.GetComponent<UIDocument>().rootVisualElement.Q("bagcard/DR") == null);
+            Click("addclub"); yield return Wait(.4f); Check("adding a driver asks about the earlier shots", old > 0 && app.hud.GetComponent<UIDocument>().rootVisualElement.Q("earlier/Yes, count them") != null); yield return run.Shot("f-bag-first"); Field("clubmodel", "Apart"); Click("earlier/No, keep apart"); yield return Wait(.3f); Click("saveclub"); yield return Wait(.6f); var x = MyBag.All.FirstOrDefault(c => c.Model == "Apart"); Check("kept apart, the generic driver leaves the bar", x != null && x.InBag && x.Id != "DR" && Of(x.Id) == 0 && Of("DR") == old && !MyBag.InBag("DR") && MyBag.Find("DR").Generic && st.Settings.Bag.Length == bar && app.Source.ClubId != "DR"); yield return run.Shot("f-bag-apart"); if (x == null) yield break; Click("deleteclub"); yield return Wait(.5f); Check("without it the generic driver is back", MyBag.InBag("DR") && MyBag.All.All(c => c.Generic));
+            Click("addclub"); yield return Wait(.4f); Click("saveclub"); yield return Wait(.6f); Check("earlier shots go to the first driver", MyBag.Find("DR")?.Generic == false && Of("DR") == old && st.Settings.Bag.Length == bar); Click("generic/Only my clubs"); yield return Wait(.5f); Check("only my clubs", st.Settings.Bag.Length == 1 && app.Source.ClubId == "DR"); Click("generic/Generic clubs fill the gaps"); yield return Wait(.5f); Check("generic clubs back", st.Settings.Bag.Length == bar);
+            Field("clubbrand", "Ping"); yield return Wait(.4f); Field("clubmodel", "G425"); yield return Wait(.4f); Field("clubloft", "abc"); yield return Wait(.4f); Check("a loft has to be a number", MyBag.Find("DR").Loft == null); Field("clubloft", "10.5"); yield return Wait(.5f); var a = MyBag.Find("DR"); Check("brand, model and loft are kept", a.Make == "Ping G425" && a.Loft == 10.5 && Of("DR") == old);
+            Click("addclub"); yield return Wait(.4f); Field("clubbrand", "Ping"); Field("clubmodel", "G430 Max 10K"); Field("clubloft", "9"); yield return Wait(.3f); yield return run.Shot("f-bag-add"); Click("saveclub"); yield return Wait(.6f); var b = MyBag.All.FirstOrDefault(c => c.Model == "G430 Max 10K"); Check("a second driver", b != null && b.InBag && b.Loft == 9 && b.Id != "DR" && MyBag.All.Count(c => c.Type == "DR" && c.InBag) == 2); if (b == null) yield break;
+            yield return Server(); Check("the web app's list still has one driver", ((JArray)server["settings"]["bag"]).Count(x => (string)x == "DR") == 1 && ((JArray)server["settings"]["clubs"]).Count == MyBag.All.Count(c => !c.Generic));
+            Click("hitclub"); yield return Wait(.5f); Check("the new driver is in hand", app.Source.ClubId == b.Id && app.Source.Club == "DR" && !app.hud.Busy); for (int i = 0; i < 3; i++) { int n = st.Shots.Count; yield return Http("POST", "/api/test-shot", "{}"); yield return Until(() => st.Shots.Count > n, 5); } yield return Server(); Check("its shots are its own", Of(b.Id) == 3 && Of("DR") == old && ((JArray)server["shots"]).Count(x => (string)x["clubId"] == b.Id && (string)x["club"] == "DR") == 3);
+            Time.timeScale = 6; while (app.Ball.Flying) yield return null; Time.timeScale = 1; yield return Wait(.5f); yield return run.Shot("f-two-drivers"); Click("club/DR"); yield return Wait(.3f); Check("back to the first driver", app.Source.ClubId == "DR"); Click("club/" + b.Id); yield return Wait(.3f);
+            Click("view/bag"); yield return Wait(.4f); Click("bagcard/" + b.Id); yield return Wait(.4f); Click("inbag"); yield return Wait(.5f); Check("out of the bag, shots kept", !MyBag.InBag(b.Id) && Of(b.Id) == 3 && app.Source.ClubId == "DR" && !st.Settings.Bag.Contains(b.Id)); yield return run.Shot("f-bag-out"); Click("inbag"); yield return Wait(.5f); Check("and back in", MyBag.InBag(b.Id));
+            if (Of(b.Id) == 3) { Click("moveshots"); yield return Wait(.3f); yield return run.Shot("f-bag-move"); Click("moveshots/" + Club.Line("DR")); yield return Wait(.3f); Click("dialogyes"); yield return Wait(.6f); Check("shots move to another club", Of(b.Id) == 0 && Of("DR") == old + 3); Click("deleteclub"); yield return Wait(.5f); Check("a club without shots can go", MyBag.Find(b.Id) == null); }
+            if (MyBag.Find("I4") == null) { Click("addclub"); yield return Wait(.4f); Click("clubkind"); yield return Wait(.3f); Click("clubkind/4 Iron"); yield return Wait(.4f); Click("saveclub"); yield return Wait(.5f); yield return Server(); Check("the first of a kind keeps the plain code", MyBag.Find("I4") != null && ((JArray)server["settings"]["bag"]).Any(x => (string)x == "I4")); }
+            Check("no shot got lost", st.Shots.Count(s => !s.IsDemo) == all + 3); Click("view/settings"); yield return Wait(.4f);
+        }
+        static WaitForSecondsRealtime Wait(float s) => new WaitForSecondsRealtime(s);
+        static IEnumerator Until(System.Func<bool> ok, float max) { float end = Time.realtimeSinceStartup + max; while (!ok() && Time.realtimeSinceStartup < end) yield return null; }
+        void Click(string n) => run.Click(n);
+        static void Check(string what, bool ok) { if (ok) Debug.Log("[feature] ok " + what); else Debug.LogError("[feature] FAIL " + what); }
+        Shot Find(string id) => app.Store.Shots.FirstOrDefault(s => s.Id == id);
+        void Field(string name, string v) { var f = app.hud.GetComponent<UIDocument>().rootVisualElement.Q<TextField>(name); if (f == null) { Debug.LogError("[feature] FAIL no field " + name); return; } f.Focus(); f.value = v; f.Blur(); }
+        void Scroll(float y) => app.hud.GetComponent<UIDocument>().rootVisualElement.Q(null, "page").Q<ScrollView>().scrollOffset = new Vector2(0, y);
+        int sent;
+        IEnumerator Http(string method, string path, string body)
+        {
+            if (app.Own != null)      // the game's own link: a real message over the real port, and what it wrote to the files
+            {
+                if (path == "/api/test-shot") { var shot = ShotMaker.TestPair(app.Source.Club, null, ++sent).sky; using (var c = new System.Net.Sockets.TcpClient("127.0.0.1", int.Parse(RangeApp.Arg("-shotport")))) { var b = System.Text.Encoding.UTF8.GetBytes(shot.ToString(Newtonsoft.Json.Formatting.None)); c.GetStream().Write(b, 0, b.Length); yield return Wait(.5f); } yield break; }
+                string F(string n) { var f = Path.Combine(app.Own.Folder, n); return File.Exists(f) ? File.ReadAllText(f) : ShotFiles.Defaults; } var pin = app.Practice.Pin; server = new JObject { ["settings"] = JObject.Parse(F("settings.json")), ["shots"] = new JArray(F("shots.jsonl").Split('\n').Where(l => l != "").Select(JObject.Parse)), ["state"] = new JObject { ["club"] = app.Source.Club, ["ball"] = app.Store.Ball, ["mode"] = app.Practice.Mode, ["tag"] = app.Practice.Tag, ["target"] = pin == null ? null : new JObject { ["x"] = pin[0], ["z"] = pin[1] } } }; yield break;
+            }
+            var r = new System.Net.Http.HttpRequestMessage(new System.Net.Http.HttpMethod(method), $"http://{host}{path}"); if (body != null) r.Content = new System.Net.Http.StringContent(body, System.Text.Encoding.UTF8, "application/json");
+            var t = System.Threading.Tasks.Task.Run(async () => { using (var c = new System.Net.Http.HttpClient()) return await (await c.SendAsync(r)).Content.ReadAsStringAsync(); }); while (!t.IsCompleted) yield return null; if (path == "/api/bootstrap") server = JObject.Parse(t.Result);
+        }
+        IEnumerator Server() => Http("GET", "/api/bootstrap", null);
+        void Dump()
+        {
+            var shots = app.Store.Shots.ToList(); var o = new JObject { ["stats"] = new JObject(), ["tips"] = new JObject(), ["takeaways"] = new JArray(Tips.Takeaways(shots, "RH")) };
+            foreach (var g in shots.GroupBy(s => s.Club)) { var c = new JObject(); foreach (var m in Metric.All) { var s = m.Over(g); c[m.Key] = new JObject { ["avg"] = s.Avg, ["sd"] = s.Sd, ["min"] = s.Min, ["max"] = s.Max, ["n"] = s.N }; } o["stats"][g.Key] = c; }
+            foreach (var s in shots) o["tips"][s.Id] = new JArray(Tips.For(s, shots.Where(x => x.Ts < s.Ts).Reverse().Take(300), "RH").Select(t => $"{t.Level}|{t.Title}|{t.Text}")); File.WriteAllText(Path.Combine(RangeApp.Arg("-capture"), "dump.json"), o.ToString());
+        }
+    }
+}

@@ -1,0 +1,1000 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66c641bf2b8b789499e04cdad4610887, type: 3}
+  m_Name: Course art
+  m_EditorClassIdentifier: Assembly-CSharp::HomeRange.Course.CourseArt
+  terrain: {fileID: 2100000, guid: 485a1c23356af644882d47142712d70b, type: 2}
+  flagPole: {fileID: 2100000, guid: 5b496651ab187674cb1a66638eff3742, type: 2}
+  flag: {fileID: 2100000, guid: 535eab43790c84344a6af5eb75e13b6c, type: 2}
+  sign: {fileID: 2100000, guid: c4aef87212827bc4ba3778939adb0446, type: 2}
+  mat: {fileID: 2100000, guid: a5eb3860d48aff649a284603dbb431d4, type: 2}
+  matFrame: {fileID: 2100000, guid: 9b6f839cb75f9b244ae6d1d337307867, type: 2}
+  rubber: {fileID: 2100000, guid: d0cbeab797fd6d948b38487b3fce83bc, type: 2}
+  ball: {fileID: 2100000, guid: f4a0234726f0f0d4394eae6a65bf27d2, type: 2}
+  ballClose: {fileID: 2100000, guid: 256ba857321864d449a5d5dfbc9d3b7e, type: 2}
+  tracer: {fileID: 2100000, guid: 940685ab46be99a4ebdc3bc06268cb0a, type: 2}
+  digits: {fileID: 2100000, guid: bc3d337c87b68884988d14dfb73c3268, type: 2}
+  cupMask: {fileID: 2100000, guid: 35f0adad6296d6b4e8743f8c787f300c, type: 2}
+  cup: {fileID: 2100000, guid: 0af9ee065724fef4abb49e1e26979344, type: 2}
+  grass: {fileID: 2100000, guid: 136f6281e742bdb4a8074ee415ef0925, type: 2}
+  sky: {fileID: 2100000, guid: 4be80e0758e661444b1dfb7fecd73ae8, type: 2}
+  clouds: {fileID: 2100000, guid: 8791f4175ad29844c939c84fb741981e, type: 2}
+  rain: {fileID: 2100000, guid: 61fe4595916e59348adaebb00dacd8a5, type: 2}
+  building: {fileID: 2100000, guid: 94cea9aa2f81e014d96e11e51ca44b53, type: 2}
+  road: {fileID: 2100000, guid: 24ab387801315334aa1b471fc125f21a, type: 2}
+  model: {fileID: 2100000, guid: 9da76baf4904586439534e76fde310b4, type: 2}
+  spray: {fileID: 2100000, guid: 44b6b04f7b4ef3d4c91c21df4ed2a8f4, type: 2}
+  water: {fileID: 2100000, guid: 84341fa866da4914490b2aad523d4220, type: 2}
+  seaSpray: {fileID: 2100000, guid: b155ae3e73b22e24885ad5bcb0fa0c8f, type: 2}
+  waves: {fileID: 7200000, guid: b959a5dde94fff84b95df67b66b14226, type: 3}
+  ballMeshes:
+  - {fileID: 4300000, guid: eb7dee7215eed284abbef65886609adb, type: 2}
+  - {fileID: 4300000, guid: a3de7297db0f5d640891e3b99eba33a0, type: 2}
+  trees:
+  - {fileID: 1794955791747036818, guid: 7f24cdc583d3dfe4e83b4f36154823ee, type: 3}
+  - {fileID: 8290110037062647831, guid: 038fe45840d5ef44399b10b3f1fc7253, type: 3}
+  - {fileID: 3321100044124237247, guid: e6b714877be14bf48a9fd0a04f1563e6, type: 3}
+  - {fileID: 1286484547638828700, guid: ae12e324969f56a499391869bc7ca820, type: 3}
+  - {fileID: 7732573184069064759, guid: 34064dfa9b9523c4e8ad0c3d32ebcf2d, type: 3}
+  tuft: {fileID: 1790237789723371360, guid: 7e257c5c28cacae459fbdb6e09bedbfa, type: 3}
+  tall: {fileID: 2341467069134741493, guid: f1f88c1c2e399e649b0fc4515711a7d6, type: 3}
+  plants:
+  - name: agave
+    prefab: {fileID: 4302978819327148564, guid: c90accdb617190a46adbbffd8228b6c7, type: 3}
+  - name: azalea_pink
+    prefab: {fileID: 2019965485460537362, guid: 0ef7feaf1d3e1a74d9a94bd84d4990b7, type: 3}
+  - name: azalea_red
+    prefab: {fileID: 5546848954830297022, guid: 4d2ce98037a3aac4ab9f6e75d50e1083, type: 3}
+  - name: azalea_white
+    prefab: {fileID: 8248774805795851707, guid: 7243bd3879f83bc4a80afce93ee874a1, type: 3}
+  - name: barrel
+    prefab: {fileID: 1916139407419355975, guid: 68ec203f2a81fc44fbf59c99fc6b527d, type: 3}
+  - name: birch_1
+    prefab: {fileID: 3565025936027346225, guid: 33f297e082f8ff54abee8b48b379a2c8, type: 3}
+  - name: birch_2
+    prefab: {fileID: 725032254282860898, guid: 627b41f289f18f145b8d805c2cc05b25, type: 3}
+  - name: birch_3
+    prefab: {fileID: 6527641542324371522, guid: 5efa06fb920844445a9bae543548d1f8, type: 3}
+  - name: bougainvillea
+    prefab: {fileID: 8721211554566723229, guid: 066987e7724622448b2b58a462e23468, type: 3}
+  - name: brittlebush
+    prefab: {fileID: 8145446329876092144, guid: ceecff62fcb525344bf6bd13a25ab998, type: 3}
+  - name: cordgrass
+    prefab: {fileID: 3735249097141313277, guid: d250c94f1a2583d458de44881dc0c7a9, type: 3}
+  - name: dogwood
+    prefab: {fileID: 3206119847029130357, guid: 9af37bad542fdf04ab5d794bdbe96605, type: 3}
+  - name: dogwood_2
+    prefab: {fileID: 8137221605113810282, guid: 8eabaaa7e91a8ed42b60d1a407c797cc, type: 3}
+  - name: dogwood_3
+    prefab: {fileID: 662668505761686538, guid: 1b9b17df08f6f4841a425ae3efc886cb, type: 3}
+  - name: eighteen_1
+    prefab: {fileID: 9065181143643248164, guid: 272d75db38d230240a8be32ce1a97faa, type: 3}
+  - name: eighteen_2
+    prefab: {fileID: 1273157586725746541, guid: 6e997408032808c4dac5f0608f6507ad, type: 3}
+  - name: eucalyptus
+    prefab: {fileID: 5096764696786125688, guid: a79f491fa75243a4ea8f535aff4d392d, type: 3}
+  - name: eucalyptus_2
+    prefab: {fileID: 5432237929029920882, guid: fb930851736ec1d45b3724f2248f0ea7, type: 3}
+  - name: eucalyptus_3
+    prefab: {fileID: 4496309146522643977, guid: a1b0002e49d9c9a488d6dc8cc036dd4b, type: 3}
+  - name: fanpalm_1
+    prefab: {fileID: 2596804120477772275, guid: 4fade5dbcd9ee9940b2d8ab0e9a3099b, type: 3}
+  - name: fanpalm_2
+    prefab: {fileID: 7790274689625779258, guid: d6ce8f562e121cf4a8cbde7e03182da3, type: 3}
+  - name: fern
+    prefab: {fileID: 1113453201353369115, guid: 80b2b73319485f94ebd1b1a974b6d182, type: 3}
+  - name: heather
+    prefab: {fileID: 3688088972677816470, guid: 1a3518701c27dfb4e8377f2c5c03ec66, type: 3}
+  - name: hibiscus
+    prefab: {fileID: 678023838575428630, guid: 6fe5000de2c312b448d98efab1f812c4, type: 3}
+  - name: hydrangea
+    prefab: {fileID: 4074359824430624876, guid: 3442a4316b6b53d42a804ab608e95d02, type: 3}
+  - name: iceplant
+    prefab: {fileID: 361867658632311967, guid: d2754d7ba3f0e2b4b804910ca7e5f6ee, type: 3}
+  - name: liveoak
+    prefab: {fileID: 637794470983304233, guid: d33068e2c5547364ebab97d84a77f1f2, type: 3}
+  - name: liveoak_2
+    prefab: {fileID: 1743593928035931598, guid: 4632a91b1844dd445804b47232db3ce3, type: 3}
+  - name: liveoak_3
+    prefab: {fileID: 6212290312716913697, guid: db4891ce20dd9654182123f929674359, type: 3}
+  - name: lupine
+    prefab: {fileID: 4640298324974512761, guid: 0dc956b3f39e5dd4e91ebc8549cffa9c, type: 3}
+  - name: maple_1
+    prefab: {fileID: 1280177761624619961, guid: 3bbdea7af973dc844ab91accd9d8d123, type: 3}
+  - name: maple_2
+    prefab: {fileID: 7814140653690985303, guid: 353daa12ffae98645bc373f0091b2474, type: 3}
+  - name: maple_3
+    prefab: {fileID: 1561381549220785349, guid: 2bc49b4ae5ed74643877f34e9e23a9eb, type: 3}
+  - name: maple_4
+    prefab: {fileID: 3374168679182969567, guid: 9d64762c8fb3bbb46bb363213e0ee3f4, type: 3}
+  - name: oak_1
+    prefab: {fileID: 5776490009329887604, guid: 76ed33b8056a5f248898e755198d7080, type: 3}
+  - name: oak_2
+    prefab: {fileID: 2664265545759371524, guid: 20dfd486834a8b441880a8586654b785, type: 3}
+  - name: oak_3
+    prefab: {fileID: 6449658222841978134, guid: 712c60f902097b44bb0c015964397a7c, type: 3}
+  - name: palm
+    prefab: {fileID: 6596825787569512492, guid: 340e8929dbf08a54290f78d3faeeb24a, type: 3}
+  - name: palm_2
+    prefab: {fileID: 1293753841456517871, guid: 385a90641baeb684bb2a48d148e5e101, type: 3}
+  - name: palm_3
+    prefab: {fileID: 6870940931829989087, guid: 49fa68211cc4aeb4aa7381979a1e407a, type: 3}
+  - name: palm_4
+    prefab: {fileID: 5541965864816129338, guid: 9e86846239f54bb4bafbb655d76c1271, type: 3}
+  - name: pine_1
+    prefab: {fileID: 5798244922108556895, guid: 3f630fb94dec1534ab8b9f5ea44247d8, type: 3}
+  - name: pine_2
+    prefab: {fileID: 3973230375884868092, guid: 52800bb2b87125b4eb4e313def449b77, type: 3}
+  - name: pine_3
+    prefab: {fileID: 7427940563353088330, guid: 85b0fa3b1a6216d47967d825b1ec0d37, type: 3}
+  - name: pine_4
+    prefab: {fileID: 2005768617464266636, guid: ddb0d9c586a309e4884aa77688b054eb, type: 3}
+  - name: poppy
+    prefab: {fileID: 6414204301707217580, guid: 2c5a29feeef3c0348b6a9c5ab59af7aa, type: 3}
+  - name: prairie
+    prefab: {fileID: 4444557312395370320, guid: 57fa6e5b8afec4d4cbe7c143eef59715, type: 3}
+  - name: saguaro
+    prefab: {fileID: 911459697418028892, guid: 73fa8e020b4744a409e5ccfb755392ee, type: 3}
+  - name: saguaro_2
+    prefab: {fileID: 3813406950934607402, guid: 147182743ed13ee4d8cdecca24f4df27, type: 3}
+  - name: saguaro_3
+    prefab: {fileID: 4730995318802411728, guid: b6bcd0b206ac1794792513b1b974349a, type: 3}
+  - name: saguaro_4
+    prefab: {fileID: 4847187084067167110, guid: eb750c23efc090d42898205f7335bc9f, type: 3}
+  - name: spruce_1
+    prefab: {fileID: 1765403879763754866, guid: 8a92e871de767b14580abb1a0cfe3286, type: 3}
+  - name: spruce_2
+    prefab: {fileID: 6384290753136431447, guid: c3da1ca00b95556468128a43229b0954, type: 3}
+  - name: spruce_3
+    prefab: {fileID: 8093287468398101380, guid: 5f2efadbccf16b541be11a38a30f80b2, type: 3}
+  - name: sunflower
+    prefab: {fileID: 8027764917177486526, guid: d26f6cc60989b0b469aed0dfbaf7c903, type: 3}
+  - name: wildbush_1
+    prefab: {fileID: 346955326474741542, guid: d58ea70b15d3fe84983b02a35d310b98, type: 3}
+  - name: wildbush_2
+    prefab: {fileID: 2800568885091690751, guid: 41568551a403cf34cb4ee6a885512621, type: 3}
+  - name: wildbush_3
+    prefab: {fileID: 3598783757534564991, guid: 02735fa9d808c8b42a219f2b182037f3, type: 3}
+  - name: willow
+    prefab: {fileID: 3088866564288497037, guid: c052b587814b3d24f886fc8086a96181, type: 3}
+  - name: willow_2
+    prefab: {fileID: 3375812978019729489, guid: b0c1c55ddd6522345b8aa9cb853ff42d, type: 3}
+  looks:
+  - name: conifer
+    prefab: {fileID: 3321100044124237247, guid: e6b714877be14bf48a9fd0a04f1563e6, type: 3}
+    x: 0
+    z: 0
+    r: 3.882534
+    top: 16.172216
+    low: 2.2436988
+  - name: cypress
+    prefab: {fileID: 7732573184069064759, guid: 34064dfa9b9523c4e8ad0c3d32ebcf2d, type: 3}
+    x: -4.018805
+    z: -0.6334332
+    r: 5.176327
+    top: 9.748447
+    low: 4.413549
+  - name: conifer_2
+    prefab: {fileID: 8137350685562210112, guid: ee09176e5c51cf24da62209ae15c88ac, type: 3}
+    x: 0
+    z: 0
+    r: 3.674435
+    top: 15.798371
+    low: 2.1590896
+  - name: conifer_3
+    prefab: {fileID: 4531099423255979930, guid: 0680b48e134563c48bab2fc2898194da, type: 3}
+    x: 0
+    z: 0
+    r: 3.473005
+    top: 12.063174
+    low: 1.3990868
+  - name: cypress_2
+    prefab: {fileID: 1817837557649839558, guid: 4e24976b6885c8440a632bfbb693219f, type: 3}
+    x: -3.7887049
+    z: -1.3325028
+    r: 5.127083
+    top: 9.525508
+    low: 4.010879
+  - name: cypress_3
+    prefab: {fileID: 3100407853791178576, guid: 45c2c9c8f57a8364cbd6110e2e913464, type: 3}
+    x: -2.219148
+    z: -0.058458988
+    r: 5.9790115
+    top: 11.088604
+    low: 3.859965
+  - name: cypress_4
+    prefab: {fileID: 799426715062956094, guid: a30479b5f0af0b4409eee526cd4c774f, type: 3}
+    x: -2.9215012
+    z: 0.041557893
+    r: 4.5761623
+    top: 8.814017
+    low: 2.8511577
+  - name: birch_1
+    prefab: {fileID: 3565025936027346225, guid: 33f297e082f8ff54abee8b48b379a2c8, type: 3}
+    x: 0
+    z: 0
+    r: 2.8328776
+    top: 13.978582
+    low: 4.026056
+  - name: birch_2
+    prefab: {fileID: 725032254282860898, guid: 627b41f289f18f145b8d805c2cc05b25, type: 3}
+    x: 0
+    z: 0
+    r: 3.1063948
+    top: 13.254835
+    low: 2.5733316
+  - name: birch_3
+    prefab: {fileID: 6527641542324371522, guid: 5efa06fb920844445a9bae543548d1f8, type: 3}
+    x: 0
+    z: 0
+    r: 2.3075044
+    top: 14.271403
+    low: 5.774997
+  - name: dogwood
+    prefab: {fileID: 3206119847029130357, guid: 9af37bad542fdf04ab5d794bdbe96605, type: 3}
+    x: 0
+    z: 0
+    r: 2.299667
+    top: 5.2630033
+    low: 1.8823467
+  - name: dogwood_2
+    prefab: {fileID: 8137221605113810282, guid: 8eabaaa7e91a8ed42b60d1a407c797cc, type: 3}
+    x: 0
+    z: 0
+    r: 2.4232173
+    top: 4.4238677
+    low: 1.5106801
+  - name: dogwood_3
+    prefab: {fileID: 662668505761686538, guid: 1b9b17df08f6f4841a425ae3efc886cb, type: 3}
+    x: 0
+    z: 0
+    r: 2.1964912
+    top: 4.9872584
+    low: 1.676902
+  - name: eighteen_1
+    prefab: {fileID: 9065181143643248164, guid: 272d75db38d230240a8be32ce1a97faa, type: 3}
+    x: 0
+    z: 0
+    r: 5.3263063
+    top: 8.517855
+    low: 1.9244252
+  - name: eighteen_2
+    prefab: {fileID: 1273157586725746541, guid: 6e997408032808c4dac5f0608f6507ad, type: 3}
+    x: 0
+    z: 0
+    r: 3.4111629
+    top: 7.2579174
+    low: 2.3126123
+  - name: eucalyptus
+    prefab: {fileID: 5096764696786125688, guid: a79f491fa75243a4ea8f535aff4d392d, type: 3}
+    x: 0
+    z: 0
+    r: 3.6984847
+    top: 16.319519
+    low: 7.5005064
+  - name: eucalyptus_2
+    prefab: {fileID: 5432237929029920882, guid: fb930851736ec1d45b3724f2248f0ea7, type: 3}
+    x: 0
+    z: 0
+    r: 3.6470861
+    top: 14.813301
+    low: 6.9654765
+  - name: eucalyptus_3
+    prefab: {fileID: 4496309146522643977, guid: a1b0002e49d9c9a488d6dc8cc036dd4b, type: 3}
+    x: 0
+    z: 0
+    r: 3.1894639
+    top: 16.138367
+    low: 7.0504885
+  - name: fanpalm_1
+    prefab: {fileID: 2596804120477772275, guid: 4fade5dbcd9ee9940b2d8ab0e9a3099b, type: 3}
+    x: 0
+    z: 0
+    r: 1.7450511
+    top: 12.195089
+    low: 8.723794
+  - name: fanpalm_2
+    prefab: {fileID: 7790274689625779258, guid: d6ce8f562e121cf4a8cbde7e03182da3, type: 3}
+    x: 0
+    z: 0
+    r: 1.7126718
+    top: 9.911137
+    low: 5.968062
+  - name: liveoak
+    prefab: {fileID: 637794470983304233, guid: d33068e2c5547364ebab97d84a77f1f2, type: 3}
+    x: 0
+    z: 0
+    r: 5.822441
+    top: 8.476231
+    low: 2.2586222
+  - name: liveoak_2
+    prefab: {fileID: 1743593928035931598, guid: 4632a91b1844dd445804b47232db3ce3, type: 3}
+    x: 0
+    z: 0
+    r: 5.282333
+    top: 8.626206
+    low: 2.9298935
+  - name: liveoak_3
+    prefab: {fileID: 6212290312716913697, guid: db4891ce20dd9654182123f929674359, type: 3}
+    x: 0
+    z: 0
+    r: 4.4488673
+    top: 7.9320507
+    low: 2.8018618
+  - name: maple_1
+    prefab: {fileID: 1280177761624619961, guid: 3bbdea7af973dc844ab91accd9d8d123, type: 3}
+    x: 0
+    z: 0
+    r: 4.311819
+    top: 14.264198
+    low: 2.9772053
+  - name: maple_2
+    prefab: {fileID: 7814140653690985303, guid: 353daa12ffae98645bc373f0091b2474, type: 3}
+    x: 0
+    z: 0
+    r: 4.584626
+    top: 12.569193
+    low: 2.4960382
+  - name: maple_3
+    prefab: {fileID: 1561381549220785349, guid: 2bc49b4ae5ed74643877f34e9e23a9eb, type: 3}
+    x: 0
+    z: 0
+    r: 4.187428
+    top: 13.841714
+    low: 2.815298
+  - name: maple_4
+    prefab: {fileID: 3374168679182969567, guid: 9d64762c8fb3bbb46bb363213e0ee3f4, type: 3}
+    x: 0
+    z: 0
+    r: 3.6287808
+    top: 14.555386
+    low: 3.9930277
+  - name: oak_1
+    prefab: {fileID: 5776490009329887604, guid: 76ed33b8056a5f248898e755198d7080, type: 3}
+    x: 0
+    z: 0
+    r: 4.992303
+    top: 12.346482
+    low: 2.7015648
+  - name: oak_2
+    prefab: {fileID: 2664265545759371524, guid: 20dfd486834a8b441880a8586654b785, type: 3}
+    x: 0
+    z: 0
+    r: 4.4453673
+    top: 13.9981785
+    low: 3.6085205
+  - name: oak_3
+    prefab: {fileID: 6449658222841978134, guid: 712c60f902097b44bb0c015964397a7c, type: 3}
+    x: 0
+    z: 0
+    r: 4.8106294
+    top: 13.017978
+    low: 2.6282628
+  - name: palm
+    prefab: {fileID: 6596825787569512492, guid: 340e8929dbf08a54290f78d3faeeb24a, type: 3}
+    x: 0
+    z: 0
+    r: 2.9459214
+    top: 12.615012
+    low: 8.9235735
+  - name: palm_2
+    prefab: {fileID: 1293753841456517871, guid: 385a90641baeb684bb2a48d148e5e101, type: 3}
+    x: 0
+    z: 0
+    r: 3.7601366
+    top: 10.828797
+    low: 7.133533
+  - name: palm_3
+    prefab: {fileID: 6870940931829989087, guid: 49fa68211cc4aeb4aa7381979a1e407a, type: 3}
+    x: 0
+    z: 0
+    r: 2.5101328
+    top: 11.920686
+    low: 8.474713
+  - name: palm_4
+    prefab: {fileID: 5541965864816129338, guid: 9e86846239f54bb4bafbb655d76c1271, type: 3}
+    x: 0
+    z: 0
+    r: 2.708639
+    top: 8.846416
+    low: 5.031788
+  - name: pine_1
+    prefab: {fileID: 5798244922108556895, guid: 3f630fb94dec1534ab8b9f5ea44247d8, type: 3}
+    x: 0
+    z: 0
+    r: 3.327416
+    top: 17.28346
+    low: 8.505918
+  - name: pine_2
+    prefab: {fileID: 3973230375884868092, guid: 52800bb2b87125b4eb4e313def449b77, type: 3}
+    x: 0
+    z: 0
+    r: 3.5367236
+    top: 17.327902
+    low: 4.4479384
+  - name: pine_3
+    prefab: {fileID: 7427940563353088330, guid: 85b0fa3b1a6216d47967d825b1ec0d37, type: 3}
+    x: 0
+    z: 0
+    r: 3.4058723
+    top: 15.056189
+    low: 6.678988
+  - name: pine_4
+    prefab: {fileID: 2005768617464266636, guid: ddb0d9c586a309e4884aa77688b054eb, type: 3}
+    x: 0
+    z: 0
+    r: 3.0647836
+    top: 16.974415
+    low: 10.324947
+  - name: saguaro
+    prefab: {fileID: 911459697418028892, guid: 73fa8e020b4744a409e5ccfb755392ee, type: 3}
+    x: 0
+    z: 0
+    r: 0.7279121
+    top: 6.200095
+    low: -0.0045318115
+  - name: saguaro_2
+    prefab: {fileID: 3813406950934607402, guid: 147182743ed13ee4d8cdecca24f4df27, type: 3}
+    x: 0
+    z: 0
+    r: 0.6783732
+    top: 5.4560924
+    low: -0.26112977
+  - name: saguaro_3
+    prefab: {fileID: 4730995318802411728, guid: b6bcd0b206ac1794792513b1b974349a, type: 3}
+    x: 0
+    z: 0
+    r: 0.25209692
+    top: 3.8440733
+    low: -0.18740074
+  - name: saguaro_4
+    prefab: {fileID: 4847187084067167110, guid: eb750c23efc090d42898205f7335bc9f, type: 3}
+    x: 0
+    z: 0
+    r: 0.73084843
+    top: 6.200081
+    low: -0.00044647144
+  - name: spruce_1
+    prefab: {fileID: 1765403879763754866, guid: 8a92e871de767b14580abb1a0cfe3286, type: 3}
+    x: 0
+    z: 0
+    r: 2.5244644
+    top: 17.125021
+    low: 0.84562856
+  - name: spruce_2
+    prefab: {fileID: 6384290753136431447, guid: c3da1ca00b95556468128a43229b0954, type: 3}
+    x: 0
+    z: 0
+    r: 2.797908
+    top: 15.9445095
+    low: 1.0817006
+  - name: spruce_3
+    prefab: {fileID: 8093287468398101380, guid: 5f2efadbccf16b541be11a38a30f80b2, type: 3}
+    x: 0
+    z: 0
+    r: 1.8696781
+    top: 17.515627
+    low: 0.61740816
+  - name: wildbush_1
+    prefab: {fileID: 346955326474741542, guid: d58ea70b15d3fe84983b02a35d310b98, type: 3}
+    x: 0
+    z: 0
+    r: 2.059104
+    top: 3.2268267
+    low: -0.008114874
+  - name: wildbush_2
+    prefab: {fileID: 2800568885091690751, guid: 41568551a403cf34cb4ee6a885512621, type: 3}
+    x: 0
+    z: 0
+    r: 2.0344281
+    top: 3.6186352
+    low: 0.07039128
+  - name: wildbush_3
+    prefab: {fileID: 3598783757534564991, guid: 02735fa9d808c8b42a219f2b182037f3, type: 3}
+    x: 0
+    z: 0
+    r: 2.3650544
+    top: 2.571513
+    low: -0.09038246
+  - name: willow
+    prefab: {fileID: 3088866564288497037, guid: c052b587814b3d24f886fc8086a96181, type: 3}
+    x: 0
+    z: 0
+    r: 5.6459274
+    top: 9.252174
+    low: 2.4037173
+  - name: willow_2
+    prefab: {fileID: 3375812978019729489, guid: b0c1c55ddd6522345b8aa9cb853ff42d, type: 3}
+    x: 0
+    z: 0
+    r: 5.051402
+    top: 8.721479
+    low: 2.4181259
+  turf:
+  - name: fairway
+    albedo: {fileID: 2800000, guid: b3fb48a54320e8b4a8ac30a6f45a4334, type: 3}
+    normal: {fileID: 2800000, guid: 08fcc328fe8ac70448d7038d486ce159, type: 3}
+    average: {x: 0.0901655, y: 0.16035049, z: 0.034412052, w: 1}
+  - name: rough
+    albedo: {fileID: 2800000, guid: ab9e4e8e5078a8944be56b334876b5c5, type: 3}
+    normal: {fileID: 2800000, guid: d00b5befc4e67ba49ab5076a1fd82e7d, type: 3}
+    average: {x: 0.09818251, y: 0.16836914, z: 0.038604952, w: 1}
+  - name: green
+    albedo: {fileID: 2800000, guid: 68576e1ede8da344e813453851ded854, type: 3}
+    normal: {fileID: 2800000, guid: 3def5f8fb02e2fe4ca219467beb18309, type: 3}
+    average: {x: 0.12262022, y: 0.21835649, z: 0.054531813, w: 1}
+  - name: green_poa
+    albedo: {fileID: 2800000, guid: 14abe8d4cc8eb8148a538c8b643058a2, type: 3}
+    normal: {fileID: 2800000, guid: ecf5548f50893604da6f1a2f26066f27, type: 3}
+    average: {x: 0.15891396, y: 0.24722555, z: 0.07066828, w: 1}
+  - name: fairway_warm
+    albedo: {fileID: 2800000, guid: 180c6883580cede4986d5734b8f5a096, type: 3}
+    normal: {fileID: 2800000, guid: ca9c42d23ce31c6468874294945809c8, type: 3}
+    average: {x: 0.12229692, y: 0.18298246, z: 0.03566971, w: 1}
+  - name: rough_warm
+    albedo: {fileID: 2800000, guid: e982ee9a19a86b5438642c1b2d0e5df6, type: 3}
+    normal: {fileID: 2800000, guid: d5092ba4260d58c4abd72703d1673096, type: 3}
+    average: {x: 0.1365265, y: 0.1881825, z: 0.040869623, w: 1}
+  - name: fairway_fescue
+    albedo: {fileID: 2800000, guid: 3d049b7243014fd4fab4eea6c9a10fc1, type: 3}
+    normal: {fileID: 2800000, guid: a1c725806081efc4d85e71ce9b49caca, type: 3}
+    average: {x: 0.15204485, y: 0.1784272, z: 0.05616891, w: 1}
+  - name: rough_fescue
+    albedo: {fileID: 2800000, guid: 46ab66f1e69ef8d4796e3686cf2c88cd, type: 3}
+    normal: {fileID: 2800000, guid: f29aa5ce13ede8243bd307f188ffea8e, type: 3}
+    average: {x: 0.22532019, y: 0.21886395, z: 0.07813171, w: 1}
+  full:
+  - part: {fileID: 338865519570528845, guid: 7f24cdc583d3dfe4e83b4f36154823ee, type: 3}
+    plain: {fileID: 4531521384121775490, guid: 3134de7608b7d2a4aa08a03ef10c9136, type: 3}
+    dense: {fileID: 4300000, guid: aabbbbcaa5f002241bd37059426132f9, type: 2}
+  - part: {fileID: 4145274247923528925, guid: 038fe45840d5ef44399b10b3f1fc7253, type: 3}
+    plain: {fileID: 8124648589719846718, guid: 000816ff126d3264bb5128c8d400ef98, type: 3}
+    dense: {fileID: 4300000, guid: 246cad571cf6cdb41a8d670538cd0dc1, type: 2}
+  - part: {fileID: 2265774467277190900, guid: e6b714877be14bf48a9fd0a04f1563e6, type: 3}
+    plain: {fileID: 4316594983331084386, guid: d72f0c60ac545394b88f44f55cf9abc1, type: 3}
+    dense: {fileID: 4300000, guid: 26a11ee6b55919942b13c5f5c775354e, type: 2}
+  - part: {fileID: 8412741901712933196, guid: 34064dfa9b9523c4e8ad0c3d32ebcf2d, type: 3}
+    plain: {fileID: 6292546453930533374, guid: bf1768942eb8eb847942a316ba4af8de, type: 3}
+    dense: {fileID: 4300000, guid: 7f8cde6b4b28a54418322ea4f5e8b736, type: 2}
+  - part: {fileID: 4458970376668862770, guid: ee09176e5c51cf24da62209ae15c88ac, type: 3}
+    plain: {fileID: -5874465725147261032, guid: 2fc1d62b61fda204fb16d26b6d41d780, type: 3}
+    dense: {fileID: 4300000, guid: c706c555a9182db4791d8ec9199ad66f, type: 2}
+  - part: {fileID: 930919325355209090, guid: 0680b48e134563c48bab2fc2898194da, type: 3}
+    plain: {fileID: 393787587370279011, guid: c3bf540dd4d24d64baa0b0f06bf092a7, type: 3}
+    dense: {fileID: 4300000, guid: 1e9db8fef8c4ceb479e61f18fced4072, type: 2}
+  - part: {fileID: 8206716342019015446, guid: 4e24976b6885c8440a632bfbb693219f, type: 3}
+    plain: {fileID: -2196478262570442864, guid: 776c41af55cd2af44a6644b67304fe10, type: 3}
+    dense: {fileID: 4300000, guid: 87e7363c025a2ee4cb13ef1971f60316, type: 2}
+  - part: {fileID: 5779147984311307905, guid: 45c2c9c8f57a8364cbd6110e2e913464, type: 3}
+    plain: {fileID: -1427365933442070222, guid: 91f7388265a141f43bcad08897bd57bf, type: 3}
+    dense: {fileID: 4300000, guid: eeef54ba0cc1f8946b675b76166bd966, type: 2}
+  - part: {fileID: 4394887129877421919, guid: a30479b5f0af0b4409eee526cd4c774f, type: 3}
+    plain: {fileID: 7110572893924779387, guid: 742e7ff5c62aec942a9af7cbcb1550f8, type: 3}
+    dense: {fileID: 4300000, guid: fc70018d1a771694d8ad63d852a91e63, type: 2}
+  - part: {fileID: 5314012733900955845, guid: 33f297e082f8ff54abee8b48b379a2c8, type: 3}
+    plain: {fileID: 5437772902915980627, guid: 717a0536513d64f4ab8a0498ec27afb8, type: 3}
+    dense: {fileID: 4300000, guid: 57d2fb57cf40d5a4088ad7c8b6970c92, type: 2}
+  - part: {fileID: 6680901088579925766, guid: 627b41f289f18f145b8d805c2cc05b25, type: 3}
+    plain: {fileID: 8156933443164733352, guid: b60f68eab1d0cb443bdc178a19724e59, type: 3}
+    dense: {fileID: 4300000, guid: ee87407c40c0f3a46b9c62d0004e640d, type: 2}
+  - part: {fileID: 7494471875529298506, guid: 5efa06fb920844445a9bae543548d1f8, type: 3}
+    plain: {fileID: -8108423789329828619, guid: 656138de6a76f8146be563cc24b59be3, type: 3}
+    dense: {fileID: 4300000, guid: fafbb0bc8d8d470408fe5cc60a01db0b, type: 2}
+  - part: {fileID: 6398927592910020793, guid: 9af37bad542fdf04ab5d794bdbe96605, type: 3}
+    plain: {fileID: -4724776587043606406, guid: b12c147b448978f4886e3f8d6996343b, type: 3}
+    dense: {fileID: 4300000, guid: 3eb6ef65d130067429be0115e2b16bdf, type: 2}
+  - part: {fileID: 6234623816821637076, guid: 8eabaaa7e91a8ed42b60d1a407c797cc, type: 3}
+    plain: {fileID: 95357972796912228, guid: 2655a3171adc87745b25810ec86aaa95, type: 3}
+    dense: {fileID: 4300000, guid: 629c3d9decded8c4d9ee667d5e1fb434, type: 2}
+  - part: {fileID: 5416978737901279687, guid: 1b9b17df08f6f4841a425ae3efc886cb, type: 3}
+    plain: {fileID: -6464752598469989357, guid: 434baabf01f125f4598b7d96a380ac4d, type: 3}
+    dense: {fileID: 4300000, guid: 0e83736c2ed05ef4bb9d06ba610b396f, type: 2}
+  - part: {fileID: 1297093847535987825, guid: 272d75db38d230240a8be32ce1a97faa, type: 3}
+    plain: {fileID: -3308276103456589044, guid: 2aad45a92cc5c534eadab9a52b3e99ea, type: 3}
+    dense: {fileID: 4300000, guid: 660e89f09058b5045a111b1db593eb71, type: 2}
+  - part: {fileID: 8437538867130333498, guid: 6e997408032808c4dac5f0608f6507ad, type: 3}
+    plain: {fileID: -3279787230759166943, guid: 817c6100ff6c3f14e9652987b13629df, type: 3}
+    dense: {fileID: 4300000, guid: fc50feec42688ec44ac98e30fd902ae3, type: 2}
+  - part: {fileID: 590639645057699452, guid: a79f491fa75243a4ea8f535aff4d392d, type: 3}
+    plain: {fileID: -9057548105581057715, guid: a9bdf564ce89142408a469f651a65c8b, type: 3}
+    dense: {fileID: 4300000, guid: ab7e9a8b207552e4ba4bb97def316db9, type: 2}
+  - part: {fileID: 8302890467855803343, guid: fb930851736ec1d45b3724f2248f0ea7, type: 3}
+    plain: {fileID: 2322061797161422315, guid: ab9e79e87206f3641b8841a8d5e6040f, type: 3}
+    dense: {fileID: 4300000, guid: cb98f010b08cce3458c3d154a1609353, type: 2}
+  - part: {fileID: 6324066886042461024, guid: a1b0002e49d9c9a488d6dc8cc036dd4b, type: 3}
+    plain: {fileID: -4083685283591207463, guid: fa1fd09c09fa73849b5ab5970d774e1b, type: 3}
+    dense: {fileID: 4300000, guid: c585e3c513ae52e44aa3d4b025feef5c, type: 2}
+  - part: {fileID: 2862345783782976715, guid: 4fade5dbcd9ee9940b2d8ab0e9a3099b, type: 3}
+    plain: {fileID: 2297126999181744297, guid: 0972bf9fdc956c4439ed2799c81277ab, type: 3}
+    dense: {fileID: 4300000, guid: 829b73a2a6d550843a7867205cecfa13, type: 2}
+  - part: {fileID: 6545569139750233136, guid: d6ce8f562e121cf4a8cbde7e03182da3, type: 3}
+    plain: {fileID: -8892354107675227313, guid: 72320ce2e9b4784478eba5eb70f5d141, type: 3}
+    dense: {fileID: 4300000, guid: 23a1ba85b183c9343a31671959b83aa1, type: 2}
+  - part: {fileID: 3437171162676287912, guid: d33068e2c5547364ebab97d84a77f1f2, type: 3}
+    plain: {fileID: -1262597508749171399, guid: 81f7f234bad75844081f9c758b98cab0, type: 3}
+    dense: {fileID: 4300000, guid: b4b755cb227fd3342b8040229cfdcc16, type: 2}
+  - part: {fileID: 1801954045907130602, guid: 4632a91b1844dd445804b47232db3ce3, type: 3}
+    plain: {fileID: -5858964574623271492, guid: d2b2c6762821e6e4c97a299fb7735639, type: 3}
+    dense: {fileID: 4300000, guid: 05d6d968f296e6341a5ae7371add5619, type: 2}
+  - part: {fileID: 6131140414420666749, guid: db4891ce20dd9654182123f929674359, type: 3}
+    plain: {fileID: 2934026098957376270, guid: c781e5743680b0749b86128f03210bd5, type: 3}
+    dense: {fileID: 4300000, guid: 409ee68326d80fc449810cbc0e7a97ba, type: 2}
+  - part: {fileID: 8245038073653447305, guid: 3bbdea7af973dc844ab91accd9d8d123, type: 3}
+    plain: {fileID: 6742254076597530509, guid: 6bc03d7c4c7c860499074b3682cbd6a7, type: 3}
+    dense: {fileID: 4300000, guid: adf649ce442d2dd4eaea487c1f25f6b3, type: 2}
+  - part: {fileID: 1752493959242227402, guid: 353daa12ffae98645bc373f0091b2474, type: 3}
+    plain: {fileID: -6651506256023122256, guid: eeff67d5492c0c443bb510c7a49c9663, type: 3}
+    dense: {fileID: 4300000, guid: 96bdcad1f4ea62946a91912c36c1e346, type: 2}
+  - part: {fileID: 1717539998041239807, guid: 2bc49b4ae5ed74643877f34e9e23a9eb, type: 3}
+    plain: {fileID: 4645380372167516988, guid: 6c5b0f8eb8891fe4abd3d6d015d59f21, type: 3}
+    dense: {fileID: 4300000, guid: 296395721376e724a8e1cc63ca26ad9e, type: 2}
+  - part: {fileID: 8689091303151638150, guid: 9d64762c8fb3bbb46bb363213e0ee3f4, type: 3}
+    plain: {fileID: 4059036545979364242, guid: 163ae9ceaafcb384e8be0ab6e3b2e598, type: 3}
+    dense: {fileID: 4300000, guid: 42b17e8e91757f64387a0a746927539b, type: 2}
+  - part: {fileID: 2868966747358618029, guid: 76ed33b8056a5f248898e755198d7080, type: 3}
+    plain: {fileID: 3290535798564166503, guid: 24f950460460613438bed07881ed332e, type: 3}
+    dense: {fileID: 4300000, guid: d0be53008fcab954c91fd1c95a5084a6, type: 2}
+  - part: {fileID: 7712755085802916040, guid: 20dfd486834a8b441880a8586654b785, type: 3}
+    plain: {fileID: 7515230685712830260, guid: 0b3ab66f93a35124ea6d5c8e3f50695c, type: 3}
+    dense: {fileID: 4300000, guid: fa196d8184428fd42880c0b3c2402ba5, type: 2}
+  - part: {fileID: 6145186282575593173, guid: 712c60f902097b44bb0c015964397a7c, type: 3}
+    plain: {fileID: 1767486111681743529, guid: 3f8b2ec4b5d503544a343b0de4fdb6e2, type: 3}
+    dense: {fileID: 4300000, guid: 6ce470fbc9158b247b1d4ee546711d13, type: 2}
+  - part: {fileID: 6439165132267369727, guid: 340e8929dbf08a54290f78d3faeeb24a, type: 3}
+    plain: {fileID: -3999914373019711044, guid: 0a0e9b5c0c49a2143aaecd57ed05f542, type: 3}
+    dense: {fileID: 4300000, guid: aae4e0d1f045406439c17ca6d8497acb, type: 2}
+  - part: {fileID: 2900416501659735322, guid: 385a90641baeb684bb2a48d148e5e101, type: 3}
+    plain: {fileID: -8511348562217889574, guid: 82b5bafadc5afb543a7b2453ca4d4d67, type: 3}
+    dense: {fileID: 4300000, guid: e442c836630287b4797805daf92a5129, type: 2}
+  - part: {fileID: 585290156048941435, guid: 49fa68211cc4aeb4aa7381979a1e407a, type: 3}
+    plain: {fileID: 7571755760320828993, guid: f301b3d6bcd046848b2d19da12563dd2, type: 3}
+    dense: {fileID: 4300000, guid: b4b0f7bea70542a4dbc8e1cd19606dbc, type: 2}
+  - part: {fileID: 8733209735258283399, guid: 9e86846239f54bb4bafbb655d76c1271, type: 3}
+    plain: {fileID: 6573024932376856650, guid: 5c576941a6e265b4d8402ce9e2d812d7, type: 3}
+    dense: {fileID: 4300000, guid: b26f0602f75cbbf438986759f2078de7, type: 2}
+  - part: {fileID: 2720146301796788084, guid: 3f630fb94dec1534ab8b9f5ea44247d8, type: 3}
+    plain: {fileID: -8167313543504016764, guid: cd2ea0dd561e24542bd6017a8df9970e, type: 3}
+    dense: {fileID: 4300000, guid: 68bf72de1a95cf64490b250c1625cdbc, type: 2}
+  - part: {fileID: 2805125789280079507, guid: 52800bb2b87125b4eb4e313def449b77, type: 3}
+    plain: {fileID: 4226276678760647154, guid: c0a20db44313b924eae1a47b247c0c8e, type: 3}
+    dense: {fileID: 4300000, guid: 181343fb99ac35d41966faf72b33c56b, type: 2}
+  - part: {fileID: 4488820151463289539, guid: 85b0fa3b1a6216d47967d825b1ec0d37, type: 3}
+    plain: {fileID: -4050830836112283469, guid: bc6599ade6fd60d40afae0e58ae9bc5f, type: 3}
+    dense: {fileID: 4300000, guid: b7709f3f8ea8bf34eb9d6032106e10bb, type: 2}
+  - part: {fileID: 7156899322519087958, guid: ddb0d9c586a309e4884aa77688b054eb, type: 3}
+    plain: {fileID: -2503032932005021348, guid: 8ebf9f4e41bb9f848a8af032ebbe29a6, type: 3}
+    dense: {fileID: 4300000, guid: 98386f257646e1d4d9d2ab91e8142b74, type: 2}
+  - part: {fileID: 2229446622541930370, guid: 8a92e871de767b14580abb1a0cfe3286, type: 3}
+    plain: {fileID: -8386881311503114072, guid: 83f3be56a49592e4db8e916d94303d99, type: 3}
+    dense: {fileID: 4300000, guid: 4aaa73087a7898e429f92010ad4b690c, type: 2}
+  - part: {fileID: 7435397418865321364, guid: c3da1ca00b95556468128a43229b0954, type: 3}
+    plain: {fileID: -2327425947455923508, guid: ca9d35b3ebbb2944d95643f14444a975, type: 3}
+    dense: {fileID: 4300000, guid: 45e6dbb5d8a479a4faf8d64bd671f98e, type: 2}
+  - part: {fileID: 8013702101379538087, guid: 5f2efadbccf16b541be11a38a30f80b2, type: 3}
+    plain: {fileID: 8639014899052787694, guid: 589d2108a0cbb1e4b92e03cbbe6e5ba1, type: 3}
+    dense: {fileID: 4300000, guid: b3818419666f1ae46b0b904e24021c5d, type: 2}
+  - part: {fileID: 8409693334396113717, guid: c052b587814b3d24f886fc8086a96181, type: 3}
+    plain: {fileID: 3579695485713920411, guid: e4af7f82d9e845c43940510ba340623e, type: 3}
+    dense: {fileID: 4300000, guid: 125f9a203ea8b3e42a9a4179eed7f6b9, type: 2}
+  - part: {fileID: 6260373571284034529, guid: b0c1c55ddd6522345b8aa9cb853ff42d, type: 3}
+    plain: {fileID: 2165651155652834868, guid: a0d638dd58a5a114f82c83f908de0d03, type: 3}
+    dense: {fileID: 4300000, guid: 37f8599121067ce4eb62b502d2199f59, type: 2}
+  sounds:
+  - name: bird_cardinal
+    takes:
+    - {fileID: 8300000, guid: 7a583c3fab7216b46b41f9f68b4a6184, type: 3}
+    - {fileID: 8300000, guid: a6877827b109abe43a9f3bc2fb68f38e, type: 3}
+    - {fileID: 8300000, guid: 8a3886bafa853554a8c61dd0d505393e, type: 3}
+    - {fileID: 8300000, guid: acc647b56e9c74b44ad295c63de1cb42, type: 3}
+  - name: bird_chickadee
+    takes:
+    - {fileID: 8300000, guid: 37368670eedcca34cbbdd44ba3fa8ce3, type: 3}
+    - {fileID: 8300000, guid: 9920a3583a5f5aa48a9c7b10cf3fb328, type: 3}
+    - {fileID: 8300000, guid: 9f8c012a5958d3c4188b997398c4c6fe, type: 3}
+    - {fileID: 8300000, guid: d9239695b15f2914b9ff60fef77ce021, type: 3}
+  - name: bird_crow
+    takes:
+    - {fileID: 8300000, guid: e286ea5d17464a9479082cf69e703a8a, type: 3}
+    - {fileID: 8300000, guid: fa1086cc065f5104fbb41949d796de9f, type: 3}
+    - {fileID: 8300000, guid: 998d422dffa8fad4f802381ce2c5e9fa, type: 3}
+    - {fileID: 8300000, guid: 906be527c70bb2044988f7b372a7fc8d, type: 3}
+  - name: bird_dove
+    takes:
+    - {fileID: 8300000, guid: 45fd48831b5f0f34b9270ab4743f08d5, type: 3}
+    - {fileID: 8300000, guid: f1adc359895678844ab4f5ad8fc1a92a, type: 3}
+    - {fileID: 8300000, guid: 06ed0b0794286464c8c6263bb19656b2, type: 3}
+    - {fileID: 8300000, guid: 8dec7991c534412489d64266b915b755, type: 3}
+  - name: bird_robin
+    takes:
+    - {fileID: 8300000, guid: f5b56838911b34a49bf7a6552fd5e2bc, type: 3}
+    - {fileID: 8300000, guid: 0ff1f00fb1f9a9945a3abe3719a155b6, type: 3}
+    - {fileID: 8300000, guid: b669ecc087331a147b3c01e9ac96116f, type: 3}
+    - {fileID: 8300000, guid: fcd34e6ca57cc394580e0c40ec8dff5e, type: 3}
+  - name: bird_sparrow
+    takes:
+    - {fileID: 8300000, guid: 25d3ed96b1170e24c98652fff9afcf7b, type: 3}
+    - {fileID: 8300000, guid: cea8d759828ce9940881a5e8a94861fd, type: 3}
+    - {fileID: 8300000, guid: 70fb141e511b19243bcf7efe98dfb8c1, type: 3}
+    - {fileID: 8300000, guid: a240be8c414f4924e9cad871557b3cd6, type: 3}
+  - name: chime_best
+    takes:
+    - {fileID: 8300000, guid: 49a05546b273c8f4887a2532eb97010f, type: 3}
+  - name: chime_birdie
+    takes:
+    - {fileID: 8300000, guid: bc8a929df0b3feb4691a94772032df4d, type: 3}
+  - name: chime_eagle
+    takes:
+    - {fileID: 8300000, guid: a15465e4883136f46939568ba8395a9f, type: 3}
+  - name: crowd_cheer
+    takes:
+    - {fileID: 8300000, guid: 33f33c12a90f7ed44aba2455e2fa0172, type: 3}
+    - {fileID: 8300000, guid: 032a2e42d8cb4a4468d62f80032f2795, type: 3}
+    - {fileID: 8300000, guid: caea066441b16d342b84441ea9d202c2, type: 3}
+    - {fileID: 8300000, guid: bada6b27ca1e8a248ac0561595a86174, type: 3}
+  - name: crowd_clap
+    takes:
+    - {fileID: 8300000, guid: 61f6d6810b04f1d4db820484e8bb5231, type: 3}
+    - {fileID: 8300000, guid: 9ede2989e7fdd7244abf7934a3358d15, type: 3}
+    - {fileID: 8300000, guid: b587b02262e2c99499115c4811efe3cf, type: 3}
+    - {fileID: 8300000, guid: f038a14841ba99844aa355de1bb8a6b2, type: 3}
+  - name: crowd_groan
+    takes:
+    - {fileID: 8300000, guid: 707df8ee3e301d94395c40381f5a4c0d, type: 3}
+    - {fileID: 8300000, guid: 64b0a2bf3d41faa478fdffb525c3ba20, type: 3}
+    - {fileID: 8300000, guid: ac0d01419ab770d4ab50b8eef8e7868a, type: 3}
+    - {fileID: 8300000, guid: 7c74e547ba3c41348ad7a204ee331589, type: 3}
+  - name: crowd_ooh
+    takes:
+    - {fileID: 8300000, guid: ffafaa9538c276f4aac0640680420e5b, type: 3}
+    - {fileID: 8300000, guid: 629ea1f5ebcdf324890597caade29cba, type: 3}
+  - name: cup
+    takes:
+    - {fileID: 8300000, guid: 946206b9499f24a4a8bdc9ada1746cda, type: 3}
+    - {fileID: 8300000, guid: dd1813361f92cbd46b36c483cc0aabd6, type: 3}
+    - {fileID: 8300000, guid: 23944edb36f588f4a8f2897858ac5ce4, type: 3}
+    - {fileID: 8300000, guid: e4f27c6b6631bf0488ba578e889d66f8, type: 3}
+  - name: flagstick
+    takes:
+    - {fileID: 8300000, guid: 3ce94e5d6f5ab5149b221b12f82bf9ff, type: 3}
+    - {fileID: 8300000, guid: fed07349c164b9842b5a96def165f976, type: 3}
+    - {fileID: 8300000, guid: 2192464547ae34c40b9c799901bf417e, type: 3}
+  - name: gull
+    takes:
+    - {fileID: 8300000, guid: ba891fdec3eb2c14494785c552b5f68c, type: 3}
+    - {fileID: 8300000, guid: 64c2e9b083ed9b8459159df9547bb747, type: 3}
+    - {fileID: 8300000, guid: 0dfc75a627d0a7848b89e8a7a125df88, type: 3}
+    - {fileID: 8300000, guid: 2b63280ebba74e14d93a9a9027dfe077, type: 3}
+  - name: hit_branch
+    takes:
+    - {fileID: 8300000, guid: c969fcbf1bc914244b56738b8f889c73, type: 3}
+    - {fileID: 8300000, guid: b85b60070bca9a743b7c4e2387b6b70a, type: 3}
+    - {fileID: 8300000, guid: 024364e0ad936ca4bacfe48a8cabfc1d, type: 3}
+  - name: hit_cloth
+    takes:
+    - {fileID: 8300000, guid: 9dd2dc40e37431442ac156ee745c3cbc, type: 3}
+    - {fileID: 8300000, guid: 5fccf5fa9967af34c8561de0057d087a, type: 3}
+    - {fileID: 8300000, guid: b820ff43c036a544fbcef3e5d0b9484b, type: 3}
+    - {fileID: 8300000, guid: f2dee4010b604094e821110247c2c9e9, type: 3}
+  - name: hit_glass
+    takes:
+    - {fileID: 8300000, guid: 5689413eb4ad90840a3e4faaba81ae14, type: 3}
+    - {fileID: 8300000, guid: 84d3bf669b56b4041ad72ae166753232, type: 3}
+    - {fileID: 8300000, guid: 8caab3daef7f5334fb47921b825217ae, type: 3}
+  - name: hit_leaves
+    takes:
+    - {fileID: 8300000, guid: a07edb90867eae5468ccc0cf87ffc426, type: 3}
+    - {fileID: 8300000, guid: f1973c31f4bf6a045969da1f62e6e283, type: 3}
+    - {fileID: 8300000, guid: e528e80b6088b7a46a1e7bf6b1ac3124, type: 3}
+    - {fileID: 8300000, guid: 54927736264617f45abfa7963ec9c88a, type: 3}
+  - name: hit_metal
+    takes:
+    - {fileID: 8300000, guid: 783b22211f4ce8a44834f949e840f65e, type: 3}
+    - {fileID: 8300000, guid: a99874830744ec64faa5785ebf34deaa, type: 3}
+    - {fileID: 8300000, guid: 879a6b48bd43b904a8ffed6689992e16, type: 3}
+    - {fileID: 8300000, guid: 5745ccf3fd7121947bced32e15f4e1c3, type: 3}
+  - name: hit_path
+    takes:
+    - {fileID: 8300000, guid: f52ece513bd987346b25152909b83baa, type: 3}
+    - {fileID: 8300000, guid: 12eb1bc48cf08ea49a164a368d3501d5, type: 3}
+    - {fileID: 8300000, guid: 5575ffbd191f6d645a285be7d8869fb6, type: 3}
+    - {fileID: 8300000, guid: 00050d482c4298d4ca0fb3d580fe3d1e, type: 3}
+    - {fileID: 8300000, guid: d8213f9adb3f1ff49873f9cb6efca396, type: 3}
+    - {fileID: 8300000, guid: 10bba6778b8243743aacce9a25cc2659, type: 3}
+  - name: hit_rock
+    takes:
+    - {fileID: 8300000, guid: bc84dca6f7cbdfd4ead125324306063e, type: 3}
+    - {fileID: 8300000, guid: f0d733d9ba1af404c9dba8e41708d26e, type: 3}
+    - {fileID: 8300000, guid: e1f1f986bf7d3b8458e45a01583ddc68, type: 3}
+    - {fileID: 8300000, guid: ea17d527d858e13449a51cc54c9171ce, type: 3}
+  - name: hit_roof
+    takes:
+    - {fileID: 8300000, guid: 7fd12a0ba8ca9ee4dabdd02e5dc966d7, type: 3}
+    - {fileID: 8300000, guid: e44d0506ac6d91c46a3ce62ccf925a0e, type: 3}
+    - {fileID: 8300000, guid: e0af15e85c7a4cf4ba4854cb3013ca3c, type: 3}
+    - {fileID: 8300000, guid: a3bec86eaf6a9874bbb46758c85fba45, type: 3}
+  - name: hit_trunk
+    takes:
+    - {fileID: 8300000, guid: 8ad8f6a012e315444a9f15be1d298f05, type: 3}
+    - {fileID: 8300000, guid: e0eae7cec2423a5428e816b7c07f8186, type: 3}
+    - {fileID: 8300000, guid: d4f1db84c26653f498c70bf367ca2938, type: 3}
+    - {fileID: 8300000, guid: b1eb7327012b87a4da440f5f1bbb38e9, type: 3}
+  - name: hit_wall
+    takes:
+    - {fileID: 8300000, guid: 2671575ba382bd247bccdfe01fc6783f, type: 3}
+    - {fileID: 8300000, guid: c2545f838572bcd4bae757a938a3a871, type: 3}
+    - {fileID: 8300000, guid: ebf4d83e57790b34eb4d4f939bb34dfb, type: 3}
+  - name: hit_wood
+    takes:
+    - {fileID: 8300000, guid: 4a7097dd837f5a04c8b8dfde78d57ac7, type: 3}
+    - {fileID: 8300000, guid: f9ffe454c1ccdc6468e279bb96ad3d26, type: 3}
+    - {fileID: 8300000, guid: 21ec02db297691248bd4dd27a69dfb74, type: 3}
+  - name: land_green
+    takes:
+    - {fileID: 8300000, guid: e7b7386102aade64889140a557f05632, type: 3}
+    - {fileID: 8300000, guid: 1d45a8611c534284eb39e97480853ac9, type: 3}
+    - {fileID: 8300000, guid: de519b7f1ebad884c9949e22c7677840, type: 3}
+    - {fileID: 8300000, guid: 8cc30e646f728d948a1c53837fa34877, type: 3}
+  - name: land_leaves
+    takes:
+    - {fileID: 8300000, guid: fd4a5b7c39cd5294981758d10ec7cf4f, type: 3}
+    - {fileID: 8300000, guid: 566bee775264a4b4aac2b6c510e641fe, type: 3}
+    - {fileID: 8300000, guid: 415bd91ffc97b9549a5777aff900138e, type: 3}
+    - {fileID: 8300000, guid: ed862c7014da1a54ba3cb50d257b0422, type: 3}
+  - name: land_mown
+    takes:
+    - {fileID: 8300000, guid: 76127ebe718926440b037aab93772c29, type: 3}
+    - {fileID: 8300000, guid: aba7396d87d52414eb74f1d647d0875c, type: 3}
+    - {fileID: 8300000, guid: 9f364403431f9c94e8ffabb8ef855130, type: 3}
+    - {fileID: 8300000, guid: 83be38906a225c54aa58db7d3075d482, type: 3}
+  - name: land_rough
+    takes:
+    - {fileID: 8300000, guid: 55d5714b02ce8ef42a3f2c089678ddfa, type: 3}
+    - {fileID: 8300000, guid: 75b66ada47fc2344ea01c32772858c53, type: 3}
+    - {fileID: 8300000, guid: 934bf8bcf3d8c1e408e6404145a2164c, type: 3}
+  - name: land_sand
+    takes:
+    - {fileID: 8300000, guid: 3af46b5491ca00148bfc0e9d85a4dc2d, type: 3}
+    - {fileID: 8300000, guid: 6044a5926c71901409ccfbc69cd8e123, type: 3}
+  - name: lip
+    takes:
+    - {fileID: 8300000, guid: e32526ca9accec640b5a901f43c146f4, type: 3}
+    - {fileID: 8300000, guid: 49ce7f6ef6d0b9a48b58608eaa7889d1, type: 3}
+    - {fileID: 8300000, guid: 198659f9c79bc424fa50eb9cb5a32fc9, type: 3}
+  - name: loop_brook
+    takes:
+    - {fileID: 8300000, guid: e6ca5d5b40218eb4ebc76d8d48d3aedc, type: 3}
+  - name: loop_crickets
+    takes:
+    - {fileID: 8300000, guid: fa7a0a4c16f9d1e4d8ea839780a195dd, type: 3}
+  - name: loop_crowd
+    takes:
+    - {fileID: 8300000, guid: 33829349f5634d04693cef1f6dc3b7fd, type: 3}
+  - name: loop_falls
+    takes:
+    - {fileID: 8300000, guid: 3a891995e22b3bb48b81d4ae140040a2, type: 3}
+  - name: loop_rain
+    takes:
+    - {fileID: 8300000, guid: 2105e40ab779a6e4d928e52ec67c1224, type: 3}
+  - name: loop_roll
+    takes:
+    - {fileID: 8300000, guid: a1f5b83ac8aea444ab50f57c276858bb, type: 3}
+  - name: loop_roll_hard
+    takes:
+    - {fileID: 8300000, guid: 908c0a5f769843044bd9ddd1780dc5ba, type: 3}
+  - name: loop_surf
+    takes:
+    - {fileID: 8300000, guid: 3b72f4ce80d16354f893097048bd77aa, type: 3}
+  - name: loop_surf_rocks
+    takes:
+    - {fileID: 8300000, guid: 7f5b8fa8491bcea42893cc0dce081c39, type: 3}
+  - name: loop_trees
+    takes:
+    - {fileID: 8300000, guid: 286bdb08716c4f34e915b7906b20a440, type: 3}
+  - name: loop_wind
+    takes:
+    - {fileID: 8300000, guid: d49e09c57d8b0e047b5d964afeda24c7, type: 3}
+  - name: splash
+    takes:
+    - {fileID: 8300000, guid: 5d057aedd03d58849815bd4a39e49468, type: 3}
+    - {fileID: 8300000, guid: 8febe9f85d91a494cbef675b9ba29442, type: 3}
+    - {fileID: 8300000, guid: ec1fbc34a5c729c4a83deee7c2ed0b46, type: 3}
+    - {fileID: 8300000, guid: 54491063b11448440a2c5b6286f23cb4, type: 3}
+  - name: splash_small
+    takes:
+    - {fileID: 8300000, guid: 948bc9823121c3e408c9658fe840ec3c, type: 3}
+    - {fileID: 8300000, guid: 6551d5644bf6ba54fbdc33a37244566e, type: 3}
+    - {fileID: 8300000, guid: 65a72d11366c1f043a0bd30f4a3b156b, type: 3}
+    - {fileID: 8300000, guid: bd22284d8bb40a8408dcd70ad37e5dc9, type: 3}
+  - name: strike_chip
+    takes:
+    - {fileID: 8300000, guid: 23fcc2ad3fbd1d1449091d9547b268dc, type: 3}
+    - {fileID: 8300000, guid: aa28c585c3ddea34b85eee6b1c5d6a98, type: 3}
+    - {fileID: 8300000, guid: d7e5ecf5e746e9044980c37d777b2ffd, type: 3}
+    - {fileID: 8300000, guid: f253289d450f2a345a164aae64c1a2c9, type: 3}
+  - name: strike_driver
+    takes:
+    - {fileID: 8300000, guid: 08a0863e22e41f84ea69499d3fa891cc, type: 3}
+    - {fileID: 8300000, guid: 7bfb9c731008dbc44b8498273586d724, type: 3}
+    - {fileID: 8300000, guid: 707ffe7b687c50d449f95e29a35e24af, type: 3}
+    - {fileID: 8300000, guid: 8103a8aea4e94774e930ae10fed12192, type: 3}
+  - name: strike_fat
+    takes:
+    - {fileID: 8300000, guid: 00f6c525422421446a8c809a49926d50, type: 3}
+    - {fileID: 8300000, guid: cf1a9f6de54c6df4ba88ba996dd654c4, type: 3}
+    - {fileID: 8300000, guid: 7a42f81f83748844085f02bf5d0af666, type: 3}
+  - name: strike_iron
+    takes:
+    - {fileID: 8300000, guid: 4b15d5677fe4f944fa4bf9b97cef812d, type: 3}
+    - {fileID: 8300000, guid: 6a77daebb8d6c94498cf60470419a334, type: 3}
+    - {fileID: 8300000, guid: 9815ea3c4037dd747b3f70931e63dd9d, type: 3}
+    - {fileID: 8300000, guid: 3e2516a72368d51458c4e7db5826215a, type: 3}
+  - name: strike_putt
+    takes:
+    - {fileID: 8300000, guid: 36e1415762eef7c4692e82193bba91e0, type: 3}
+    - {fileID: 8300000, guid: 91a0b46cf6865a4428c4343bdd8e1991, type: 3}
+    - {fileID: 8300000, guid: 241cf774e1743454fa28d8434484f9c1, type: 3}
+  - name: strike_thin
+    takes:
+    - {fileID: 8300000, guid: d61dc450a2d901e48a2acfdd767b0436, type: 3}
+    - {fileID: 8300000, guid: 34b270296a47a214ab2d8c3b5776c9a5, type: 3}
+    - {fileID: 8300000, guid: 7442942af12df96409ff869a0b056ea0, type: 3}
+  - name: strike_wood
+    takes:
+    - {fileID: 8300000, guid: 960fd054867ff1f46bbb40fc300a8758, type: 3}
+    - {fileID: 8300000, guid: 2a9373d837089a34d9ea896f9b7a2a9c, type: 3}
+    - {fileID: 8300000, guid: 89692c62031aa134a96c881ad87c43d1, type: 3}
+  - name: turf_deep
+    takes:
+    - {fileID: 8300000, guid: fa9bc05a66045b14a8f798fea072d86d, type: 3}
+    - {fileID: 8300000, guid: 29fc3eee6ee89084e8d77a79bffd2422, type: 3}
+    - {fileID: 8300000, guid: 88ba039fb127f5f45affcba04786f40c, type: 3}
+    - {fileID: 8300000, guid: e05d46b0b64042946ae4c00a4b1a9156, type: 3}
+  - name: turf_hard
+    takes:
+    - {fileID: 8300000, guid: 9966184354a144940976723006b99634, type: 3}
+    - {fileID: 8300000, guid: cde1e68e3b6f19b468333feee40d488a, type: 3}
+    - {fileID: 8300000, guid: 7899ac46a115f254dbd6adb92708e952, type: 3}
+    - {fileID: 8300000, guid: 6bb16b86bc99a6f46817ed2d5d8e0a37, type: 3}
+  - name: turf_leaves
+    takes:
+    - {fileID: 8300000, guid: c75c505595d24f84db4e1a19d23d72c1, type: 3}
+    - {fileID: 8300000, guid: 2c8027c4a98e93d47af40ea394ab1575, type: 3}
+    - {fileID: 8300000, guid: 4f033a8b92f27394cac8fbc305657e93, type: 3}
+    - {fileID: 8300000, guid: 3dabb028d071fde4e846e87e38dccfff, type: 3}
+  - name: turf_mat
+    takes:
+    - {fileID: 8300000, guid: f9f6e27ef961b134db287895426955e6, type: 3}
+    - {fileID: 8300000, guid: a5587c2264790694f8f5f97e90ce4a69, type: 3}
+    - {fileID: 8300000, guid: b2eee4ecab7053547a26370c8087ab8d, type: 3}
+  - name: turf_mown
+    takes:
+    - {fileID: 8300000, guid: 9cfc500c0acdf504eb9db9899e97d578, type: 3}
+    - {fileID: 8300000, guid: 885a6c966fe855e4ab1a717387e7acfe, type: 3}
+    - {fileID: 8300000, guid: dc534741a66f6654f80f65bf37875369, type: 3}
+    - {fileID: 8300000, guid: 245e2ab2e2489214e83d8cc00a5a0706, type: 3}
+  - name: turf_rough
+    takes:
+    - {fileID: 8300000, guid: 9cb8b9c9ce357284caf446cb19fae3a0, type: 3}
+    - {fileID: 8300000, guid: 243776954b3890540ba0fce465d50f55, type: 3}
+    - {fileID: 8300000, guid: ba729945a09683646992f021938a596b, type: 3}
+    - {fileID: 8300000, guid: 34bad6eae8b49a948bbb9daaf757dd72, type: 3}
+  - name: turf_sand
+    takes:
+    - {fileID: 8300000, guid: 551b69f382c3bda4ab2fe21488e2f51e, type: 3}
+    - {fileID: 8300000, guid: 7e3837317952e7d4ea1144f64544d40d, type: 3}
+    - {fileID: 8300000, guid: 54f3df2be920a75468c9b24d5b19bd04, type: 3}
+    - {fileID: 8300000, guid: ab290166ff30edb46ab5deab289dc88c, type: 3}
+  - name: turf_wet
+    takes:
+    - {fileID: 8300000, guid: 6aca056548412484ca6d3d31eb8c7ef7, type: 3}
+    - {fileID: 8300000, guid: d16c43abaa7004145a11306540044b4e, type: 3}
+    - {fileID: 8300000, guid: 93121a49307184f4c8bc457e9587ba29, type: 3}

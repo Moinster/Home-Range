@@ -1,0 +1,16 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]serSettings/
+/[Bb]uild/
+/tools/out/
+*.csproj
+*.sln
+*.slnx
+.vs/
+__pycache__/
+
+# The license of the sounds allows them inside the game, not as separate files (see CREDITS.md)
+/Assets/Art/Sounds/
+/Assets/Art/Sounds.meta
