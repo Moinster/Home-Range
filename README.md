@@ -146,7 +146,7 @@ You need Windows 10 or 11, 64 bit, and a graphics card that supports DirectX 11.
 | Woodward Oaks | 535 to 707 | 393 to 470 | 270 to 303 | 97 to 113 |
 | Lantern Point | 396 to 873 | 292 to 492 | 167 to 398 | 51 to 201 |
 
-I measured these with version 1.1 on my desktop PC with an NVIDIA RTX 3070 at 1920x1080, with the camera standing still. I haven't measured other graphics cards.
+I measured these with version 1.1 (Granite Lake with 1.1.1) on my desktop PC with an NVIDIA RTX 3070 at 1920x1080, with the camera standing still. I haven't measured other graphics cards.
 
 Quality is picked for your PC and can be changed with F1 to F4. F4 is [Ultra](docs/guide.md#ultra-graphics), for a strong graphics card: fuller trees, plants on the floor of the woods, richer light and water. The game never picks it by itself.
 
