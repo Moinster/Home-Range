@@ -157,7 +157,8 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: ab41ddeafae32224099db04b016b7e84, type: 2}
+  - {fileID: 2100000, guid: 8fae0166f0460d14c9bb79693f2813af, type: 2}
+  - {fileID: 2100000, guid: ade5d6988d547e8458a82e1d9004fd2a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -214,6 +215,7 @@ Transform:
   - {fileID: 762559688847014991}
   - {fileID: 6420951992021435208}
   - {fileID: 6658845353267156078}
+  - {fileID: 271653914245139122}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!205 &5709617635212405384
@@ -226,22 +228,26 @@ LODGroup:
   serializedVersion: 3
   m_LocalReferencePoint: {x: 0, y: 7.3981247, z: 0}
   m_Size: 15.4237385
-  m_FadeMode: 0
+  m_FadeMode: 1
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
   m_LODs:
-  - screenRelativeHeight: 0.34
-    fadeTransitionWidth: 0
+  - screenRelativeHeight: 0.55
+    fadeTransitionWidth: 0.15
     renderers:
     - renderer: {fileID: 7608968733805249927}
-  - screenRelativeHeight: 0.12
-    fadeTransitionWidth: 0
+  - screenRelativeHeight: 0.28
+    fadeTransitionWidth: 0.15
     renderers:
     - renderer: {fileID: 5098132272100565977}
-  - screenRelativeHeight: 0.004
-    fadeTransitionWidth: 0
+  - screenRelativeHeight: 0.12
+    fadeTransitionWidth: 0.15
     renderers:
     - renderer: {fileID: 8790604223932520450}
+  - screenRelativeHeight: 0.004
+    fadeTransitionWidth: 0.15
+    renderers:
+    - renderer: {fileID: 3079625429495685245}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
 --- !u!1 &7494471875529298506
@@ -312,6 +318,96 @@ MeshRenderer:
   m_Materials:
   - {fileID: 2100000, guid: 8fae0166f0460d14c9bb79693f2813af, type: 2}
   - {fileID: 2100000, guid: ade5d6988d547e8458a82e1d9004fd2a, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &8636666519203733272
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 271653914245139122}
+  - component: {fileID: 2291785020778303403}
+  - component: {fileID: 3079625429495685245}
+  m_Layer: 0
+  m_Name: LOD3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &271653914245139122
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8636666519203733272}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5455196073876091912}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &2291785020778303403
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8636666519203733272}
+  m_Mesh: {fileID: -3184932951710479234, guid: 656138de6a76f8146be563cc24b59be3, type: 3}
+--- !u!23 &3079625429495685245
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8636666519203733272}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: ab41ddeafae32224099db04b016b7e84, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

@@ -33,6 +33,7 @@ Be concrete about the hole, the side and the distance.
 | Change the scorecard or grass | `set_scorecard` |
 | Draw | `draw_area`, `draw_line`, `move_pin`, `plant_trees`, `clear_trees`, `draw_building`, `clear_buildings` |
 | Shape the ground | `shape_ground` |
+| Use the shared [library](library.md) | `list_library`, `use_library`, `remove_library_piece`, `update_library_pieces`, `save_to_library` |
 | Take a change back | `undo_edit` |
 | Build and open | `build_course`, `build_status`, `open_course` |
 | Work with Blender | `export_course`, `import_models`, `remove_models` |
@@ -54,7 +55,7 @@ Changes wait until the course is built. `look` shows the last build, so the agen
 | Building | 2 to 60 m high |
 
 - The agent can't add or remove holes with the drawing tools. Ask for the right number at the start, or [add one in Blender](blender-and-unity.md#common-changes).
-- The tools don't make pictures or models. An agent that can write files can fill the [look folder](own-look.md) of a course, which `export_course` names.
+- The tools don't make pictures or models, but they can use what is in the [library](library.md). An agent that can write files can fill the [look folder](own-look.md) of a course, which `export_course` names.
 - It can't delete a course or change the ones that come with the game.
 - A path drawn over water replaces the water under it. Ask the agent to draw the water again after the path.
 

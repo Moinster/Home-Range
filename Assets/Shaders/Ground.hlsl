@@ -57,10 +57,12 @@ half Glints(float2 p, half3 n, half3 hv, float foot, float size, half share, hal
     float lod = max(0, log2(max(foot * 1.5 / size, 1e-4))), a = floor(lod); half o = 0; [unroll] for (int k = 0; k < 2; k++)
     {
         float s = size * exp2(a + k); float2 q = p / s, c = floor(q); float h = Hash(c + (a + k) * 17.3), g = Hash(c + 71.7 + (a + k) * 5.1), e = Hash(c * 1.31 + 23.9); if (h > share) continue; half3 m = normalize(n + tilt * half3(g * 2 - 1, 0, e * 2 - 1)); float2 d = frac(q) - .5 - (float2(g, e) - .5) * .4;
-        o += smoothstep(.975h, .998h, dot(m, hv)) * smoothstep(.32, .12, length(d)) * (k ? lod - a : 1 - (lod - a));
+        o += smoothstep(.955h, .998h, dot(m, hv)) * smoothstep(.32, .12, length(d)) * (k ? lod - a : 1 - (lod - a));
     }
-    return o * saturate(3 - lod * .5);
+    return o * saturate(1.15 - lod * .3);      // gone before a grain is much smaller than a pixel, where it would only flicker
 }
+// A glint has the colour of the sun but never more than top of light, so the glow of the camera can't blow one pixel up into an orb
+half3 Glint(half3 sun, half g, half top) { return sun / max(1, max(sun.r, max(sun.g, sun.b))) * min(g, top); }
 half Stripe(float x, float w, float soft) { return smoothstep(-soft, soft, abs(frac(x / (2 * w)) * 2 - 1) - .5); }
 half3 KindColor(int k, float2 xz, float foot)
 {

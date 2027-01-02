@@ -1,7 +1,7 @@
 // Cut-out leaves: vertex colour darkens the inside of the crown, and leaves glow a little when the sun is behind them.
 Shader "HomeRange/Foliage"
 {
-    Properties { _BaseMap("Leaves", 2D) = "white" {} _BaseColor("Tint", Color) = (1,1,1,1) _Cutoff("Cutoff", Range(0,1)) = .4 _Through("Light through leaves", Range(0,1)) = .45 _Vary("How much plants differ in colour", Range(0,1)) = 0 _Far("A picture of a far tree", Float) = 0 _Gloss("Shine of the leaves", Range(0,1)) = 1 }
+    Properties { _BaseMap("Leaves", 2D) = "white" {} _BaseColor("Tint", Color) = (1,1,1,1) _Cutoff("Cutoff", Range(0,1)) = .4 _Through("Light through leaves", Range(0,1)) = .45 _Vary("How much plants differ in colour", Range(0,1)) = 0 _Far("A picture of a far tree", Float) = 0 _Gloss("Shine of the leaves", Range(0,1)) = 1 _Soft("How far a small plant gives in the wind", Range(0,1)) = 0 _Ends("Sinks away where the tufts end", Float) = 0 _Relief("Strength of the relief, for wood of a course's own trees", Float) = 0 [NoScaleOffset] _BumpMap("Relief picture", 2D) = "bump" {} }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="TransparentCutout" "Queue"="AlphaTest" }
@@ -12,12 +12,14 @@ Shader "HomeRange/Foliage"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Sun.hlsl"
         #include "Ultra.hlsl"
-        TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); float4 _BaseMap_TexelSize;
-        CBUFFER_START(UnityPerMaterial) float4 _BaseMap_ST; half4 _BaseColor; half _Cutoff; half _Through; half _Vary; float _Far; half _Gloss; CBUFFER_END
-        struct A { float4 pos : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; half4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
-        struct V { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; float3 ws : TEXCOORD1; float3 n : TEXCOORD2; half2 shadeFog : TEXCOORD3; half3 own : TEXCOORD4; float up : TEXCOORD5; UNITY_VERTEX_OUTPUT_STEREO };
-        float4 _GWind;       // which way the air moves (x, z), strength 0-1
-        float2 Sway(float3 w, float up) { float g = sin(_Time.y * .9 + dot(w.xz, _GWind.xy) * -.06) * .5 + .6, f = sin(_Time.y * 4.3 + w.x * 1.7 + w.y * 2.3) * .5 + sin(_Time.y * 6.1 + w.z * 2.1) * .3; return _GWind.xy * _GWind.z * saturate(up * .08) * (g * .30 + f * .07) + float2(f, -f) * .012 * saturate(up) * (.3 + _GWind.z); }
+        #include "Wind.hlsl"
+        #if defined(LOD_FADE_CROSSFADE)
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
+        #endif
+        TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); float4 _BaseMap_TexelSize; TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
+        CBUFFER_START(UnityPerMaterial) float4 _BaseMap_ST; half4 _BaseColor; half _Cutoff; half _Through; half _Vary; float _Far; half _Gloss; float _Soft; float _Ends; float _Relief; CBUFFER_END float4 _GReach;
+        struct A { float4 pos : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float2 give : TEXCOORD1; half4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
+        struct V { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; float3 ws : TEXCOORD1; float3 n : TEXCOORD2; centroid half2 shadeFog : TEXCOORD3; half3 own : TEXCOORD4; float up : TEXCOORD5; UNITY_VERTEX_INPUT_INSTANCE_ID UNITY_VERTEX_OUTPUT_STEREO };
         // Every tree has a green of its own, a little lighter or darker, fresher or more yellow
         half3 Own() { float2 p = UNITY_MATRIX_M._m03_m23; float a = frac(sin(dot(p, float2(12.9898, 78.233))) * 4375.85), b = frac(a * 91.7) - .5; return 1 + _Vary * ((a - .5) * .26 + b * half3(.20, .03, -.14)); }
         // A far tree is one picture that turns toward whoever looks, so it is never seen from its thin side. From high up it leans back. Half of them are mirrored.
@@ -27,9 +29,21 @@ Shader "HomeRange/Foliage"
             float3 flat3 = normalize(float3(to.x, 0, to.z) + float3(1e-4, 0, 0)), right = float3(-flat3.z, 0, flat3.x), up = normalize(lerp(float3(0, 1, 0), cross(right, to) * sign(cross(right, to).y + 1e-5), smoothstep(.45, .85, abs(to.y))));
             float half0 = abs(off) * tall; w = foot + float3(0, half0, 0) + right * off * wide + up * (i.pos.y * tall - half0); n = normalize(right * sign(off) * .55 + flat3 * .5 + float3(0, .25 + .5 * i.uv.y, 0)); i.c.r = lerp(.62, 1, i.uv.y); if (frac(dot(foot.xz, float2(.371, .617))) < .5) i.uv.x = 1 - i.uv.x;
         }
-        V VertTo(A i, float3 light) { V o; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o); o.ws = TransformObjectToWorld(i.pos.xyz); float3 n = TransformObjectToWorldNormal(i.n); if (_Far > .5) Face(i, dot(light, light) > .5 ? light : _WorldSpaceCameraPos - UNITY_MATRIX_M._m03_m13_m23, o.ws, n); o.ws.xz += Sway(o.ws, i.pos.y); o.cs = TransformWorldToHClip(o.ws); o.uv = i.uv; o.own = Own(); o.up = o.ws.y - UNITY_MATRIX_M._m13; o.n = n; o.shadeFog = half2(i.c.r, ComputeFogFactor(o.cs.z)); return o; }
+        V VertTo(A i, float3 light) { V o; UNITY_SETUP_INSTANCE_ID(i); UNITY_TRANSFER_INSTANCE_ID(i, o); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o); o.ws = TransformObjectToWorld(i.pos.xyz); float3 n = TransformObjectToWorldNormal(i.n); if (_Far > .5) Face(i, dot(light, light) > .5 ? light : _WorldSpaceCameraPos - UNITY_MATRIX_M._m03_m13_m23, o.ws, n); float3 foot = UNITY_MATRIX_M._m03_m13_m23, was = o.ws; if (_Ends > .5) { float turn = frac(dot(foot.xz, float2(.371, .617))); o.ws = was = lerp(foot, o.ws, saturate(((_GReach.y - distance(foot, _WorldSpaceCameraPos)) / (_GReach.y * .4) * 1.5 - turn) * 2)); } o.ws = Windy(o.ws, foot, i.pos.y, _Far > .5 ? 0 : i.give, _Soft); if (_Soft > .001) n = normalize(n + float3(o.ws.x - was.x, 0, o.ws.z - was.z) / max(.3, was.y - foot.y)); o.cs = TransformWorldToHClip(o.ws); o.uv = i.uv; o.own = Own(); o.up = o.ws.y - UNITY_MATRIX_M._m13; o.n = n; o.shadeFog = half2(i.c.r, ComputeFogFactor(o.cs.z)); return o; }
         V Vert(A i) { return VertTo(i, 0); }
         half depth0(half d) { return lerp(.42h, 1, d * d); }
+        // While a tree changes to its next level of detail both are drawn, each on the dots the other leaves out
+        void Fade(V i) {
+            #if defined(LOD_FADE_CROSSFADE)
+            UNITY_SETUP_INSTANCE_ID(i); LODFadeCrossFade(i.cs);
+            #endif
+        }
+        // The relief of bark. Which way its picture runs is read from the surface itself, so models need no extra data for it.
+        half3 Carved(half3 n, float3 ws, float2 uv)
+        {
+            float3 px = ddx(ws), py = ddy(ws); float2 ux = ddx(uv), uy = ddy(uv); float3 a = cross(py, n), b = cross(n, px), t = a * ux.x + b * uy.x, v = a * ux.y + b * uy.y; float k = max(dot(t, t), dot(v, v)); if (k < 1e-20) return n; k = rsqrt(k) * (dot(cross(px, py), n) < 0 ? -1 : 1);
+            half3 m = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv), _Relief); return normalize(t * k * m.x + v * k * m.y + n * m.z);
+        }
         half4 Leaf(float2 uv) { half4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv); t.a = AlphaDiscard(t.a, _Cutoff); return t; }
         ENDHLSL
         Pass
@@ -39,12 +53,14 @@ Shader "HomeRange/Foliage"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_instancing
+            #pragma instancing_options lodfade
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             half4 Frag(V i) : SV_Target
             {
-                half4 leaf = Leaf(i.uv); half3 a = leaf.rgb * _BaseColor.rgb * i.own; half3 n = normalize(i.n), view = GetWorldSpaceNormalizeViewDir(i.ws);
+                Fade(i); half4 leaf = Leaf(i.uv); half3 a = leaf.rgb * _BaseColor.rgb * i.own; half3 n = normalize(i.n), view = GetWorldSpaceNormalizeViewDir(i.ws); [branch] if (_Relief > 0) n = Carved(n, i.ws, i.uv);
                 Light l = SunAt(i.ws + (_Far > .5 ? 7 * _MainLightPosition.xyz : 0))      /* a flat picture must not lie in its own shadow */; half shadow = lerp(.25h, 1, l.shadowAttenuation), wrap = saturate(dot(n, l.direction) * .6h + .4h);
                 [branch] if (_Ultra > .5)
                 {
@@ -72,9 +88,11 @@ Shader "HomeRange/Foliage"
             #pragma vertex VertS
             #pragma fragment FragS
             #pragma multi_compile_instancing
+            #pragma instancing_options lodfade
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
             float3 _LightDirection;
             V VertS(A i) { V o = VertTo(i, _LightDirection); o.cs = TransformWorldToHClip(ApplyShadowBias(o.ws, _LightDirection, _LightDirection)); o.cs = ApplyShadowClamping(o.cs); return o; }
-            half4 FragS(V i) : SV_Target { Leaf(i.uv); return 0; }
+            half4 FragS(V i) : SV_Target { Fade(i); Leaf(i.uv); return 0; }
             ENDHLSL
         }
         Pass
@@ -84,7 +102,9 @@ Shader "HomeRange/Foliage"
             #pragma vertex Vert
             #pragma fragment FragD
             #pragma multi_compile_instancing
-            half4 FragD(V i) : SV_Target { Leaf(i.uv); return i.cs.z; }
+            #pragma instancing_options lodfade
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            half4 FragD(V i) : SV_Target { Fade(i); Leaf(i.uv); return i.cs.z; }
             ENDHLSL
         }
         Pass
@@ -94,7 +114,9 @@ Shader "HomeRange/Foliage"
             #pragma vertex Vert
             #pragma fragment FragN
             #pragma multi_compile_instancing
-            half4 FragN(V i) : SV_Target { Leaf(i.uv); return half4(normalize(i.n), 0); }
+            #pragma instancing_options lodfade
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            half4 FragN(V i) : SV_Target { Fade(i); Leaf(i.uv); return half4(normalize(i.n), 0); }
             ENDHLSL
         }
     }

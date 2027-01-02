@@ -73,7 +73,7 @@ namespace HomeRange.App
         {
             if (stage == 1)
             {
-                app.Hud.Start.Open(); yield return Wait(.4f); run.Click("start/courses"); yield return Wait(.3f); run.Click("start/" + Directory.GetDirectories(Studio.Home).First()); yield return Wait(.4f); app.Options.hostPort = int.Parse(RangeApp.Arg("-port")); app.Options.hostShare = Share; app.Options.hostTogether = Together; app.Options.wind = 2; app.Options.greenSpeed = 12; if (RangeApp.Arg("-router") != null) app.Options.hostRouter = true;
+                app.Hud.Start.Open(); yield return Wait(.4f); run.Click("start/courses"); yield return Wait(.3f); run.Click("start/" + Directory.GetDirectories(Studio.Home).First()); yield return Wait(.4f); app.Options.hostPort = int.Parse(RangeApp.Arg("-port")); app.Options.hostShare = Share; app.Options.hostTogether = Together; app.Options.wind = 2; app.Options.clouds = 3; app.Options.greenSpeed = 12; if (RangeApp.Arg("-router") != null) app.Options.hostRouter = true;
                 ((ScrollView)Find("setup")).scrollOffset = new Vector2(0, 9999); yield return Wait(.2f); run.Click("online/Host a game"); yield return Wait(.4f); Type("player/0/name", "Alex"); Type("hostname", "Saturday game"); Type("hostpassword", "fairway"); ((ScrollView)Find("setup")).scrollOffset = new Vector2(0, 9999); yield return Wait(.3f); yield return run.Shot("m-hostsetup"); run.Click("teeoff"); yield return null; Check("hosting " + Online.Error, Online.IsHost); yield break;
             }
             if (stage == 2)
@@ -101,7 +101,7 @@ namespace HomeRange.App
             }
             if (stage == 2)
             {
-                yield return Until(() => Online.Now?.State == "playing" && Match.All.Count(g => !g.Away) >= 2, 60, "on the course with the others"); Check("the host's rules", app.Options.wind == 2 && app.Options.greenSpeed == 12); float w = Match.Wind; if (RangeApp.Arg("-again") != null) Check("back with the old card: " + Cards(), Match.Here.First().Round.Played > 0);
+                yield return Until(() => Online.Now?.State == "playing" && Match.All.Count(g => !g.Away) >= 2, 60, "on the course with the others"); Check("the host's rules", app.Options.wind == 2 && app.Options.clouds == 3 && app.Options.greenSpeed == 12); float w = Match.Wind; if (RangeApp.Arg("-again") != null) Check("back with the old card: " + Cards(), Match.Here.First().Round.Played > 0);
                 app.Options.greenSpeed = 9; app.Options.Save(); Check("a guest can't change the rules", app.Options.greenSpeed == 12);
                 if (Together) { yield return Play(() => app.Round.Played >= 2 && Match.Here.All(g => g.Round.Played >= 2), 250, "two holes at my own pace"); yield return Until(() => Match.All.All(g => g.Round?.Played >= 2), 200, "the others too"); yield return Wait(.5f); Debug.Log("[cards] " + Cards()); Sky(); yield return Until(() => Online.Now == null, 60, "the host closes the game"); yield break; }
                 if (RangeApp.Arg("-again") == null) { yield return Play(() => Match.Hole == 1, 300, "the first hole with everyone"); yield return Wait(1.5f); Debug.Log("[cards] " + Cards()); Sky(); yield return run.Shot("m-guesthole2"); }

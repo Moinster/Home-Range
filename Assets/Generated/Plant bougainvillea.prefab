@@ -67,7 +67,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 587516113df24b7428e8f9a3ea7e1665, type: 2}
-  - {fileID: 2100000, guid: d9ed0e821557cda4d90229ffe1b91edb, type: 2}
+  - {fileID: 2100000, guid: 172b31c4ec0c09c40ac647502b31fbdb, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -248,7 +248,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 587516113df24b7428e8f9a3ea7e1665, type: 2}
-  - {fileID: 2100000, guid: d9ed0e821557cda4d90229ffe1b91edb, type: 2}
+  - {fileID: 2100000, guid: 172b31c4ec0c09c40ac647502b31fbdb, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -317,20 +317,20 @@ LODGroup:
   serializedVersion: 3
   m_LocalReferencePoint: {x: -0.019914865, y: 0.83310914, z: 0.009018183}
   m_Size: 3.7164268
-  m_FadeMode: 0
+  m_FadeMode: 1
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
   m_LODs:
   - screenRelativeHeight: 0.16
-    fadeTransitionWidth: 0
+    fadeTransitionWidth: 0.15
     renderers:
     - renderer: {fileID: 4475779371352903492}
   - screenRelativeHeight: 0.06
-    fadeTransitionWidth: 0
+    fadeTransitionWidth: 0.15
     renderers:
     - renderer: {fileID: 6084078120994210261}
   - screenRelativeHeight: 0.008
-    fadeTransitionWidth: 0
+    fadeTransitionWidth: 0.15
     renderers:
     - renderer: {fileID: 8434196992093002201}
   m_Enabled: 1

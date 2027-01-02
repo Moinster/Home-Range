@@ -57,7 +57,7 @@ namespace HomeRange.App
         void Before(ScriptableRenderContext x, Camera c) => Shader.SetGlobalFloat("_UScreen", Level == Ultra && UltraLight.For(c) ? 1 : 0);
         public void Apply(Terrain tr)
         {
-            terrain = tr; HomeRange.Course.GrassField.Level = GrassNow; tr.detailObjectDistance = Tufts[GrassNow]; tr.detailObjectDensity = Thick[GrassNow];
+            terrain = tr; HomeRange.Course.GrassField.Level = GrassNow; HomeRange.Course.GrassField.Bunches = Tufts[GrassNow]; tr.detailObjectDistance = Tufts[GrassNow]; tr.detailObjectDensity = Thick[GrassNow];
             tr.heightmapPixelError = new[] { 8, 5, 3, 2 }[Level]; tr.treeMaximumFullLODCount = 50000; Shadows();
         }
         /// <summary>-1 goes back to picking for this PC.</summary>

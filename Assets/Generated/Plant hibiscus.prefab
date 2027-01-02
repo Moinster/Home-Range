@@ -45,20 +45,20 @@ LODGroup:
   serializedVersion: 3
   m_LocalReferencePoint: {x: 0.009929895, y: 0.9287056, z: -0.062910914}
   m_Size: 3.6072438
-  m_FadeMode: 0
+  m_FadeMode: 1
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
   m_LODs:
   - screenRelativeHeight: 0.16
-    fadeTransitionWidth: 0
+    fadeTransitionWidth: 0.15
     renderers:
     - renderer: {fileID: 5660250146294171793}
   - screenRelativeHeight: 0.06
-    fadeTransitionWidth: 0
+    fadeTransitionWidth: 0.15
     renderers:
     - renderer: {fileID: 7945045948662462304}
   - screenRelativeHeight: 0.008
-    fadeTransitionWidth: 0
+    fadeTransitionWidth: 0.15
     renderers:
     - renderer: {fileID: 5618592370658275504}
   m_Enabled: 1
@@ -220,7 +220,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 540b2bf29991d8b4abc94904b981c258, type: 2}
-  - {fileID: 2100000, guid: d9ed0e821557cda4d90229ffe1b91edb, type: 2}
+  - {fileID: 2100000, guid: 247f6e5236e89614abcfd7a3b69dedf6, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -311,7 +311,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 540b2bf29991d8b4abc94904b981c258, type: 2}
-  - {fileID: 2100000, guid: d9ed0e821557cda4d90229ffe1b91edb, type: 2}
+  - {fileID: 2100000, guid: 247f6e5236e89614abcfd7a3b69dedf6, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

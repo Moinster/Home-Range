@@ -1,12 +1,14 @@
 """Models the garden and wild plants that courses place by name (plants.json): leaves, petals and twigs are modeled one by one, photographed for
-the leaf pictures, and set on modeled stems. Every plant gets three levels of detail. Run:
+the leaf pictures, and set on modeled stems. Small plants get three levels of detail, trees four (the last is a picture). Run:
 blender --background --factory-startup --python tools/make_plants.py -- azalea_pink willow ...      (no names: all of them)
--- preview <png> <names> draws them side by side instead of saving models."""
+-- preview <png> <names> draws them side by side instead of saving models.
+-- models <names> makes only the models again and keeps every picture there is."""
 import bpy, math, random, os, sys, json
 import numpy as np
 from mathutils import Vector as V, Matrix
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from treebend import Flex, timber
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T=os.path.join(ROOT,'Assets','Art','Plants'); os.makedirs(T,exist_ok=True); W=os.path.join(ROOT,'tools','out','plants'); os.makedirs(W,exist_ok=True)
-ARG=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []; PREVIEW=ARG[1] if ARG and ARG[0]=='preview' else None; ONLY=ARG[2:] if PREVIEW else ARG
+ARG=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []; PREVIEW=ARG[1] if ARG and ARG[0]=='preview' else None; MODELS=bool(ARG) and ARG[0]=='models'; ONLY=ARG[2:] if PREVIEW else ARG[1:] if MODELS else ARG
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; UP=V((0,0,1)); TAU=math.tau
 lin=lambda c: tuple(x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in c)
 def mixc(a,b,t): return tuple(x+(y-x)*t for x,y in zip(a,b))
@@ -52,6 +54,7 @@ class Bits:
         s.grid(pts,cs,11)
 def shot(bits,w,h,x0,x1,z0,z1,back=None):
     """One picture of small parts, plain light from above and in front, dark where parts crowd."""
+    if MODELS: return np.zeros((h,w,4),np.float32)
     me=bpy.data.meshes.new('bits'); me.from_pydata(bits.v,[],bits.f); ca=me.color_attributes.new('C','FLOAT_COLOR','POINT'); ca.data.foreach_set('color',np.array([(*lin(c[:3]),1) for c in bits.c],np.float32).ravel()); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); o=bpy.data.objects.new('bits',me); sc.collection.objects.link(o)
     m=bpy.data.materials.new('bits'); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); N=nt.nodes.new; k=nt.links.new; out=N('ShaderNodeOutputMaterial'); em=N('ShaderNodeEmission'); vc=N('ShaderNodeVertexColor'); vc.layer_name='C'; ao=N('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value=.10; ao.samples=6; ge=N('ShaderNodeNewGeometry'); dt=N('ShaderNodeVectorMath'); dt.operation='DOT_PRODUCT'; dt.inputs[1].default_value=V((-.25,-.55,.80)).normalized(); ab=N('ShaderNodeMath'); ab.operation='ABSOLUTE'
     r1=N('ShaderNodeMapRange'); r1.inputs['To Min'].default_value=.58; r1.inputs['To Max'].default_value=1.08; r2=N('ShaderNodeMapRange'); r2.inputs['To Min'].default_value=.30; mu=N('ShaderNodeMath'); mu.operation='MULTIPLY'; sl=N('ShaderNodeVectorMath'); sl.operation='SCALE'
@@ -95,17 +98,30 @@ def usual(r,greens,L,w,tips=None,over=None,extra=None,dark=(.05,.08,.03),**k):
 
 # ---------------------------------------------------------------- plants: stems as tubes, foliage as bent cards that carry the pictures
 class Geo:
-    def __init__(s,at): s.v=[];s.f=[];s.uv=[];s.n=[];s.mi=[];s.c=[];s.at=at.r if at else {}
-    def tube(s,path,radii,sides,shade=.8,tile=(1,.5),ribs=0,deep=.0):
-        base=len(s.v); L=0
+    def __init__(s,at,sway=False): s.v=[];s.f=[];s.uv=[];s.n=[];s.mi=[];s.c=[];s.at=at.r if at else {}; s.flex=Flex() if sway else None; s.b=[]
+    def lay(s,root,loose=0.):
+        """The newest leaves hang on the wood nearest to root. loose: they also give along their own length, such as a palm's fronds."""
+        if not s.flex: return
+        new=s.v[len(s.b):]; f=s.flex.at(root); far=max(max((q-root).length for q in new),1e-4)
+        for q in new: t=(q-root).length/far; s.b.append((min(1.,f+loose*t**1.5),t))
+    def timber(s,wood,lod,shade):
+        """Trunk, limbs and twigs, as light as this level of detail allows."""
+        for p,r,_,_ in wood: s.flex.add(p,r)
+        for p,r,sd,l in wood:
+            t=timber(p,r,sd,l,lod)
+            if t: s.tube(t[0],t[1],t[2],shade,point=t[3],known=True)
+    def tube(s,path,radii,sides,shade=.8,tile=(1,.5),ribs=0,deep=.0,point=False,known=False):
+        base=len(s.v); L=0; give=(([s.flex.at(q) for q in path] if known else s.flex.add(path,radii)) if s.flex else None)
         for i,(p,r) in enumerate(zip(path,radii)):
             d=(path[min(i+1,len(path)-1)]-path[max(i-1,0)]).normalized(); q=UP.rotation_difference(d)
             if i: L+=(p-path[i-1]).length
+            if point and i==len(path)-1: s.v.append(p); s.n.append(d); s.uv.append((.5*max(1,round(radii[0]*5))*tile[0],L*tile[1])); s.c.append(shade); s.b+=[(give[i],0.)] if give else []; break
+            if give: s.b+=[(give[i],0.)]*(sides+1)
             for k in range(sides+1):
                 a=k/sides*TAU; m=1-deep*(.5+.5*math.cos(a*ribs)) if ribs else 1; e=q@V((math.cos(a),math.sin(a),0)); g=(1-m)/max(deep,1e-6) if ribs else 0; tn=q@V((-math.sin(a),math.cos(a),0)); s.v.append(p+e*(r*m)); s.n.append((e+tn*(-deep*ribs*.5*math.sin(a*ribs) if ribs else 0)*.9).normalized()); s.uv.append((k/sides*(ribs or max(1,round(radii[0]*5)))*tile[0],L*tile[1])); s.c.append(shade*(1-.45*g))
         for i in range(len(path)-1):
-            for k in range(sides): a=base+i*(sides+1)+k; s.f.append((a,a+1,a+sides+2,a+sides+1)); s.mi.append(0)
-    def strip(s,mid,across,cell,shade,normal,turn=False,vee=0.):
+            for k in range(sides): a=base+i*(sides+1)+k; s.f.append((a,a+1,base+(i+1)*(sides+1)) if point and i==len(path)-2 else (a,a+1,a+sides+2,a+sides+1)); s.mi.append(0)
+    def strip(s,mid,across,cell,shade,normal,turn=False,vee=0.,loose=0.,root=None):
         """A bent band through the points mid; the picture's foot lies at the first point. normal(p) lights it."""
         u0,v0,u1,v1=s.at[cell]; b=len(s.v); n=len(mid); cols=3 if vee else 2
         for i,(m,x) in enumerate(zip(mid,across)):
@@ -114,8 +130,9 @@ class Geo:
                 o=(-1,0,1)[j] if vee else (-1,1)[j]; p=m+x*o+up*(vee*abs(o)*x.length); s.v.append(p); s.n.append(normal(p)); u=j/(cols-1); s.uv.append((u0+(u1-u0)*u,v0+(v1-v0)*t)); s.c.append(shade(p,t) if callable(shade) else shade)
         for i in range(n-1):
             for j in range(cols-1): a=b+i*cols+j; s.f.append((a,a+1,a+cols+1,a+cols)); s.mi.append(1)
+        s.lay(root or mid[0],loose)
     def card(s,p,up,side,w,h,cell,shade,normal,bend=0.,seg=1,mid=False):
-        nn=up.cross(side).normalized(); q0=p-up*h*.5 if mid else p; pts=[q0+up*(h*t)-nn*(bend*h*((t-.5)**2*2 if mid else t*t)) for t in [i/seg for i in range(seg+1)]]; s.strip(pts,[side*(w/2)]*(seg+1),cell,shade,normal)
+        nn=up.cross(side).normalized(); q0=p-up*h*.5 if mid else p; pts=[q0+up*(h*t)-nn*(bend*h*((t-.5)**2*2 if mid else t*t)) for t in [i/seg for i in range(seg+1)]]; s.strip(pts,[side*(w/2)]*(seg+1),cell,shade,normal,root=p)
     def disc(s,p,n,r,cell,cup,shade,sides=8,normal=None):
         """A flower: a shallow cup that carries a picture of it seen from the front."""
         u0,v0,u1,v1=s.at[cell]; a=side_of(n,V((.3,.2,1))); b=n.cross(a); k=len(s.v); s.v.append(p); s.uv.append(((u0+u1)/2,(v0+v1)/2)); s.n.append(((normal or n)+n*.6).normalized()); s.c.append(shade*.95)
@@ -138,8 +155,11 @@ class Geo:
             for j in range(sides+1): t=j/sides*TAU; d=V((math.cos(t)*math.cos(e),math.sin(t)*math.cos(e),math.sin(e))); s.v.append(c+V((d.x*rad.x,d.y*rad.y,d.z*rad.z))); s.n.append((d+UP*.3).normalized()); s.c.append(shade); f=lambda x:x if x<=1 else 2-x; s.uv.append((u0+(u1-u0)*f((j/sides*4)%2),v0+(v1-v0)*(.02+.96*i/rings)))
         for i in range(rings):
             for j in range(sides): a=b+i*(sides+1)+j; s.f.append((a,a+1,a+sides+2,a+sides+1)); s.mi.append(1)
+        s.lay(c)
     def obj(s,name,mats):
-        me=bpy.data.meshes.new(name); me.from_pydata([tuple(q) for q in s.v],[],s.f); uv=me.uv_layers.new(name='UV'); ca=me.color_attributes.new('Shade','BYTE_COLOR','CORNER'); li=np.empty(len(me.loops),np.int32); me.loops.foreach_get('vertex_index',li); uv.data.foreach_set('uv',np.array(s.uv,np.float32)[li].ravel()); c=np.clip(np.array(s.c,np.float32),0,1)[li]; ca.data.foreach_set('color',np.stack([c,c,c,np.ones_like(c)],1).ravel())
+        me=bpy.data.meshes.new(name); me.from_pydata([tuple(q) for q in s.v],[],s.f); uv=me.uv_layers.new(name='UV'); ca=me.color_attributes.new('Shade','BYTE_COLOR','CORNER'); li=np.empty(len(me.loops),np.int32); me.loops.foreach_get('vertex_index',li); uv.data.foreach_set('uv',np.array(s.uv,np.float32)[li].ravel())
+        if s.flex: assert len(s.b)==len(s.v),(name,len(s.b),len(s.v)); me.uv_layers.new(name='Bend').data.foreach_set('uv',(np.array(s.b,np.float32)+np.array([1,0],np.float32))[li].ravel()); me.uv_layers.active_index=0
+        c=np.clip(np.array(s.c,np.float32),0,1)[li]; ca.data.foreach_set('color',np.stack([c,c,c,np.ones_like(c)],1).ravel())
         for m in mats: me.materials.append(m)
         me.polygons.foreach_set('material_index',s.mi); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); me.normals_split_custom_set_from_vertices([tuple(q) for q in s.n]); o=bpy.data.objects.new(name,me); sc.collection.objects.link(o); return o
 def limb(p,d,L,r,seg,rnd,wander,rise,end=.25):
@@ -184,18 +204,16 @@ def bush(at,seed,R,H,n,size,flower=None,lobes=9,cells=('spray','spray2','rosette
 def grove(at,seed,spots_wood,n,size,share=.5,cells=('spray','spray2','rosette'),extra=None,gains=(1,1.55),fracs=(1,.38),hang=0.,flat=0.,even=0,loose=.30):
     """Leaves of a tree on its twigs. spots_wood(rnd) -> spots (place, direction), wood (points, radii, sides, level), crown middle, crown radius."""
     out=[]
-    for lod in range(2):
-        rnd=random.Random(seed); spots,wood,c,R=spots_wood(rnd); g=Geo(at)
-        for p,r,s,l in wood:
-            if l<=(2,1)[lod]: g.tube(p if lod==0 else thin(p),r if lod==0 else thin(r),max(3,s if lod==0 else s//2),.82)
-        rnd=random.Random(seed+1); order=list(range(n)); rnd.shuffle(order); m=int(n*fracs[lod]); where=np.array([tuple(q) for q,_ in spots]); near=np.full(len(spots),1e9)
-        for i in range(int(n*fracs[lod])):
+    for lod in range(3):          # the second level has every leaf of the first, unbent, so nothing is seen to change; the third has fewer and larger ones
+        k=(0,0,1)[lod]; rnd=random.Random(seed); spots,wood,c,R=spots_wood(rnd); g=Geo(at,True); g.timber(wood,lod,.82)
+        rnd=random.Random(seed+1); order=list(range(n)); rnd.shuffle(order); m=int(n*fracs[k]); where=np.array([tuple(q) for q,_ in spots]); near=np.full(len(spots),1e9)
+        for i in range(m):
             if even:          # the barest of a few places, so the crown has no holes and no bare twigs
                 j=max((rnd.randrange(len(spots)) for _ in range(even)),key=lambda j:near[j]); q,d=spots[j]
             else: q,d=spots[order[i]%len(spots)]
             p=q+rv(rnd,size*loose)
             if even: near=np.minimum(near,((where-np.array(tuple(p)))**2).sum(1)+1e-3*i/n)
-            o=(p-c).normalized(); sh=max(.40,min(1,.34+.62*(p-c).length/R+.16*(p.z-c.z)/R))*rnd.uniform(.9,1.06); nn=lambda x,o=o: (o*.8+UP*.42+(x-q)*.25).normalized(); s=size*rnd.uniform(.8,1.2)*gains[lod]
+            o=(p-c).normalized(); sh=max(.40,min(1,.34+.62*(p-c).length/R+.16*(p.z-c.z)/R))*rnd.uniform(.9,1.06); nn=lambda x,o=o: (o*.8+UP*.42+(x-q)*.25).normalized(); s=size*rnd.uniform(.8,1.2)*gains[k]
             if rnd.random()<share: t=(o*(1-flat)+UP*(.35+flat)+rv(rnd,.3)).normalized(); up=side_of(t,rv(rnd)); g.card(p,up,up.cross(t),s,s,cells[2],sh,nn,-.2,2 if lod==0 else 1,True)
             else: up=(o*.6+d*.5+rv(rnd,.4)+UP*(.25-hang)).normalized(); g.card(p-up*s*.4,up,side_of(up,rv(rnd)),s,s,cells[rnd.randrange(2)],sh,nn,.25*rnd.uniform(-1,1),2 if lod==0 else 1)
         if extra: extra(g,rnd,lod,spots,c,R)
@@ -390,7 +408,7 @@ def agave():
     for lod in range(3):
         rnd=random.Random(132); g=Geo(at); n=(38,22,12)[lod]; seg=(5,3,2)[lod]
         for i in range(n):
-            f=i/(n-1); a=i*2.39996; d=V((math.cos(a),math.sin(a),0)); L=(.80-.28*f**2)*rnd.uniform(.93,1.06); e=.16+1.30*f**.9; pts=[]; p=d*(.07*(1-f))+UP*(.02+.10*f)
+            f=i/(n-1); a=i*2.39996; d=V((math.cos(a),math.sin(a),0)); L=(.80-.28*f**2)*rnd.uniform(.93,1.06); e=.16+1.30*f**.9; pts=[]; p=d*(.07*(1-f))+UP*(-.03+.10*f)
             for k in range(seg+1): t=k/seg; q=e+.40*t*(1-f)-.12*t; pts.append(p.copy()); p=p+(d*math.cos(q)+UP*math.sin(q))*(L/seg)
             g.strip(pts,[side_of(d)*(L*.125*(1,1.1,1.35)[lod])]*(seg+1),'a',lambda x,t,f=f:(.50+.50*min(1,t*1.5)),lambda x,d=d,f=f:(UP*(1.1-f*.5)+d*(-.3+.9*f)).normalized(),vee=.42)
         lv.append(g)
@@ -439,13 +457,13 @@ def willow(seed=152,wide=1.,tall=1.):
                 for m in range(2): b=a+rnd.uniform(-1.3,1.3); t,tr2=limb(pts[k],V((math.cos(b),math.sin(b),.55)),rnd.uniform(.9,1.7),rr[k]*.5+.012,4,rnd,.14,-.12,.3); wood.append((t,tr2,4,2)); spots+=[(q,V((math.cos(b),math.sin(b),-.2))) for q in t[1:]]
         return spots,wood,V((0,0,6.4)),5.4
     def strands(g,rnd,lod,spots,c,R):
-        n=(980,370)[lod]
+        n=(980,980,370)[lod]
         for i in range(n):
             q,d=spots[rnd.randrange(len(spots))]
             if rnd.random()<.62: a=rnd.uniform(0,TAU); w=5.3*math.sqrt(rnd.random())*(1+.10*math.sin(a*3+1)+.07*math.sin(a*5)); q=V((math.cos(a)*w,math.sin(a)*w,4.3+4.9*math.sqrt(max(0,1-(w/6.3)**2))+.35*math.sin(a*4+w)))          # the round top of the crown
-            out=V((q.x,q.y,0)); f=min(1,out.length/4.2); out=(out.normalized() if out.length>.1 else V((1,0,0))); out=(out+V((rnd.gauss(0,.5),rnd.gauss(0,.5),0))).normalized(); p=q+rv(rnd,.22); floor=.7+rnd.random()**1.3*3.2+(1-f)*1.8; L=max(1.0,min((p.z-floor),rnd.uniform(1.8,5.2))); go=rnd.uniform(.25,.6); m=(5,3)[lod]; pts=[]
+            out=V((q.x,q.y,0)); f=min(1,out.length/4.2); out=(out.normalized() if out.length>.1 else V((1,0,0))); out=(out+V((rnd.gauss(0,.5),rnd.gauss(0,.5),0))).normalized(); p=q+rv(rnd,.22); floor=.7+rnd.random()**1.3*3.2+(1-f)*1.8; L=max(1.0,min((p.z-floor),rnd.uniform(1.8,5.2))); go=rnd.uniform(.25,.6); m=(5,3,3)[lod]; pts=[]
             for k in range(m+1): t=k/m; pts.append(p+out*(go*(1-math.exp(-t*3.2)))+UP*(.16*math.sin(min(1,t*4)*math.pi)*.8-L*t**1.12)+V((math.sin(i+t*3),math.cos(i*1.7+t*3),0))*.05*t)
-            x=side_of(out,UP); x=(x+out*rnd.gauss(0,.55)).normalized()*(.30,.44)[lod]*rnd.uniform(.85,1.2); sh=(.46+.50*max(f,min(1,(q.z-5)/4)))*rnd.uniform(.88,1.05); g.strip(pts,[x]*(m+1),rnd.choice('ab'),lambda z,t,sh=sh:min(1,sh*(1.06-.14*t)),lambda z,out=out:(out*.8+UP*.45).normalized())
+            x=side_of(out,UP); x=(x+out*rnd.gauss(0,.55)).normalized()*(.30,.30,.44)[lod]*rnd.uniform(.85,1.2); sh=(.46+.50*max(f,min(1,(q.z-5)/4)))*rnd.uniform(.88,1.05); g.strip(pts,[x]*(m+1),rnd.choice('ab'),lambda z,t,sh=sh:min(1,sh*(1.06-.14*t)),lambda z,out=out:(out*.8+UP*.45).normalized(),loose=.35)
     return at,warp(grove(at,seed,frame,760,.85,.45,extra=strands,hang=.3),wide,tall)
 def liveoak(seed=162,wide=1.,tall=1.):
     r=random.Random(161); G=[(.23,.33,.13),(.28,.39,.16),(.19,.28,.12)]; at=usual(r,G,.105,.048,twigs=7,leaves=14,dark=(.05,.07,.03)); b=Bits()
@@ -461,7 +479,7 @@ def liveoak(seed=162,wide=1.,tall=1.):
         return spots,wood,V((0,0,3.8)),6.9
     def moss(g,rnd,lod,spots,c,R):
         low=sorted(spots,key=lambda s:s[0].z-.25*math.hypot(s[0].x,s[0].y))[:len(spots)//2]
-        for i in range((80,34)[lod]): p=low[rnd.randrange(len(low))][0]; L=rnd.uniform(.7,1.7); x=V((math.cos(i*1.3),math.sin(i*1.3),0))*.22*(1,1.4)[lod]; g.strip([p,p-UP*L*.5+rv(rnd,.03),p-UP*L],[x]*3,'moss',.80,lambda z:V((z.x*.1,z.y*.1,1)).normalized())
+        for i in range((80,80,34)[lod]): p=low[rnd.randrange(len(low))][0]; L=rnd.uniform(.7,1.7); x=V((math.cos(i*1.3),math.sin(i*1.3),0))*.22*(1,1,1.4)[lod]; g.strip([p,p-UP*L*.5+rv(rnd,.03),p-UP*L],[x]*3,'moss',.80,lambda z:V((z.x*.1,z.y*.1,1)).normalized(),loose=.2)
     return at,warp(grove(at,seed,frame,1900,1.10,.5,extra=moss),wide,tall)
 def eucalyptus(seed=172,wide=1.,tall=1.):
     r=random.Random(171); G=[(.41,.50,.33),(.47,.56,.38),(.36,.44,.28),(.52,.53,.32)]; at=Atlas()
@@ -507,12 +525,12 @@ def palm(seed=192,H=10.2,bow=.9,fat=1.,fronds=(34,20),long=1.):
     def two(name,G,stem,x): a=shot(frond(G,stem),512,1024,-.25,.25,0,1); at.a[:,x:x+256]=(a[:,::2]*a[:,::2,3:]+a[:,1::2]*a[:,1::2,3:])/np.maximum(a[:,::2,3:]+a[:,1::2,3:],1e-4); at.a[:,x:x+256,3]=(a[:,::2,3]+a[:,1::2,3])/2; at.r[name]=((x+1.5)/512,.0015,(x+254.5)/512,.9985)
     two('a',G,(.55,.56,.26),0); two('dead',[(.50,.40,.26),(.44,.34,.21)],(.48,.38,.24),256); lv=[]
     for lod in range(2):
-        rnd=random.Random(seed); g=Geo(at); pts=[V((bow*t*t,.15*math.sin(t*2),-.3+(H+.3)*t)) for t in np.linspace(0,1,(15,7)[lod])]; rad=[fat*(.155+.10*math.exp(-t*9))+.012*math.cos(t*40)*(lod==0) for t in np.linspace(0,1,len(pts))]; g.tube(pts,rad,(12,6)[lod],.85,(1,.9)); top=pts[-1]; g.tube([top-UP*.1,top+UP*.35,top+UP*.75],[.17,.20,.05],(8,5)[lod],.7)
+        rnd=random.Random(seed); g=Geo(at,True); pts=[V((bow*t*t,.15*math.sin(t*2),-.3+(H+.3)*t)) for t in np.linspace(0,1,(15,7)[lod])]; rad=[fat*(.155+.10*math.exp(-t*9))+.012*math.cos(t*40)*(lod==0) for t in np.linspace(0,1,len(pts))]; g.tube(pts,rad,(12,6)[lod],.85,(1,.9)); top=pts[-1]; g.tube([top-UP*.1,top+UP*.35,top+UP*.75],[.17,.20,.05],(8,5)[lod],.7)
         n=fronds[lod]; seg=(8,4)[lod]
         for i in range(n):
             f=i/(n-1); a=i*2.39996+rnd.gauss(0,.1); d=V((math.cos(a),math.sin(a),0)); dead=f>.90; L=long*rnd.uniform(2.9,3.5)*(1 if not dead else .75); e=1.42-1.75*f if not dead else -.95; p=top+UP*.42+d*.10; q=[]; an=e
             for k in range(seg+1): q.append(p.copy()); an-=(1.15+.25*rnd.random())/seg*(.45+1.1*k/seg)*(1 if not dead else .4); p=p+(d*math.cos(an)+UP*math.sin(an))*(L/seg)
-            x=side_of(d)*(L*.25*(1,1.1)[lod]); g.strip(q,[x]*(seg+1),'dead' if dead else 'a',lambda z,t,f=f:(.55+.45*min(1,t*2))*(1-.25*f),lambda z,d=d:(d*.35+UP).normalized(),vee=-.30 if lod==0 else -.2)
+            x=side_of(d)*(L*.25*(1,1.1)[lod]); g.strip(q,[x]*(seg+1),'dead' if dead else 'a',lambda z,t,f=f:(.55+.45*min(1,t*2))*(1-.25*f),lambda z,d=d:(d*.35+UP).normalized(),vee=-.30 if lod==0 else -.2,loose=.30)
         for i in range(7 if lod==0 else 0): a=i*.9; g.lump(top+V((math.cos(a)*.22,math.sin(a)*.22,.18)),V((.10,.10,.12)),'dead',.5,6,3)
         lv.append(g)
     return at,lv
@@ -598,16 +616,16 @@ def spruce(k):
         twig(V((0,0,.86)),UP,.12); return b
     for i,n in enumerate('ab'): a=shot(bough(),512,1024,-.25,.25,0,1); al=a[:,::2,3:]+a[:,1::2,3:]; at.a[:,i*256:i*256+256,:3]=(a[:,::2,:3]*a[:,::2,3:]+a[:,1::2,:3]*a[:,1::2,3:])/np.maximum(al,1e-4); at.a[:,i*256:i*256+256,3]=al[...,0]/2; at.r[n]=((i*256+1.5)/512,.0015,(i*256+254.5)/512,.9985)
     H,R,droop,gap=[(17.4,3.3,.30,.52),(16.2,3.6,.10,.50),(17.8,2.4,.48,.50)][k]; lv=[]
-    for lod in range(2):
-        rnd=random.Random(252+k); g=Geo(at); tr,rad=limb(V((0,0,-.3)),UP,H+.1,.22,10,rnd,.008,.05,.05); rad[0]*=1.35; g.tube(tr if lod==0 else thin(tr),rad if lod==0 else thin(rad),(8,4)[lod],.7); z=.75
+    for lod in range(3):
+        far=lod==2; rnd=random.Random(252+k); g=Geo(at,True); tr,rad=limb(V((0,0,-.3)),UP,H+.1,.22,10,rnd,.008,.05,.05); rad[0]*=1.35; g.tube(tr if lod==0 else thin(tr),rad if lod==0 else thin(rad),(10,6,4)[lod],.7); z=.75
         i=0
         while z<H*.985:
-            f=z/H; i+=1; a=i*2.39996+rnd.gauss(0,.35); d=V((math.cos(a),math.sin(a),0)); L=(R*(1-f)**.80*1.06+.24)*rnd.triangular(.66,1.12,1.0); p=UP*z; e=(-droop*(1-f)+.60*f**2)+rnd.gauss(0,.10); m=(3,1)[lod]; curl=.24*(1-f)*(1 if droop<.45 else .3); pts=[p+d*(L*t)+UP*(L*(e*t+curl*t*t)) for t in [q/m for q in range(m+1)]]; w=L*(.36 if L>1.2 else .46)*(1,1.5)[lod]*rnd.uniform(.85,1.15); tilt=rnd.gauss(0,.42); tone=rnd.uniform(.86,1.06)
+            f=z/H; i+=1; a=i*2.39996+rnd.gauss(0,.35); d=V((math.cos(a),math.sin(a),0)); L=(R*(1-f)**.80*1.06+.24)*rnd.triangular(.66,1.12,1.0); p=UP*z; e=(-droop*(1-f)+.60*f**2)+rnd.gauss(0,.10); m=(3,2,1)[lod]; curl=.24*(1-f)*(1 if droop<.45 else .3); pts=[p+d*(L*t)+UP*(L*(e*t+curl*t*t)) for t in [q/m for q in range(m+1)]]; w=L*(.36 if L>1.2 else .46)*(1.5 if far else 1)*rnd.uniform(.85,1.15); tilt=rnd.gauss(0,.42); tone=rnd.uniform(.86,1.06)
             x=(side_of(d)*math.cos(tilt)+UP*math.sin(tilt)); sh=lambda q,t,f=f,tone=tone:min(1,(.36+.60*t**.8+.12*f)*tone); nn=lambda q,d=d:(d*.75+UP*.65).normalized(); c='ab'[rnd.randrange(2)]
-            g.strip(pts,[x*w]*(m+1),c,sh,nn,vee=-.40 if lod==0 else 0.)
+            g.strip(pts,[x*w]*(m+1),c,sh,nn,vee=0. if far else -.40,loose=.13*L)
             if L>.7:          # twigs hang below the bough
-                t2=rnd.choice((-1,1))*rnd.uniform(.35,.95); h=[q-UP*(.16*L*(j/m)) for j,q in enumerate(pts)]; g.strip([pts[0]]+[q for q in h[1:]],[(UP*math.cos(t2)+side_of(d)*math.sin(t2))*w*.72]*(m+1),c,lambda q,t,tone=tone:min(1,(.32+.52*t)*tone),nn)
-            z+=gap*(1.10-.55*f)*(1,1.5)[lod]/7.6*rnd.uniform(.6,1.4)
+                t2=rnd.choice((-1,1))*rnd.uniform(.35,.95); h=[q-UP*(.16*L*(j/m)) for j,q in enumerate(pts)]; h=[pts[0]]+h[1:] if lod!=1 else [pts[0],h[-1]]; g.strip(h,[(UP*math.cos(t2)+side_of(d)*math.sin(t2))*w*.72]*len(h),c,lambda q,t,tone=tone:min(1,(.32+.52*t)*tone),nn,loose=.13*L)
+            z+=gap*(1.10-.55*f)*(1.5 if far else 1)/7.6*rnd.uniform(.6,1.4)
         lv.append(g)
     return at,lv
 def fanpalm(k):
@@ -619,9 +637,9 @@ def fanpalm(k):
         return b
     at.put('a',fan(G,0),0,0,512,512,(-.52,.52,-.02,1.02)); at.put('dead',fan([(.52,.42,.28),(.45,.36,.23),(.40,.31,.20)],1.),512,0,512,512,(-.52,.52,-.02,1.02)); lv=[]; H,bow,skirt=((10.6,.35,16),(8.2,-.5,34))[k]
     for lod in range(2):
-        rnd=random.Random(262+k); g=Geo(at); ts=np.linspace(0,1,(12,6)[lod]); pts=[V((bow*t*t,.12*math.sin(t*3),-.3+(H+.3)*t)) for t in ts]; g.tube(pts,[.13+.13*math.exp(-t*8) for t in ts],(10,5)[lod],.85,(1,.9)); top=pts[-1]; n=(30,17)[lod]
+        rnd=random.Random(262+k); g=Geo(at,True); ts=np.linspace(0,1,(12,6)[lod]); pts=[V((bow*t*t,.12*math.sin(t*3),-.3+(H+.3)*t)) for t in ts]; g.tube(pts,[.13+.13*math.exp(-t*8) for t in ts],(10,5)[lod],.85,(1,.9)); top=pts[-1]; n=(30,17)[lod]
         for i in range(n+skirt//(1,2)[lod]):
-            dead=i>=n; f=(i+.5)/n if not dead else 0; a=i*2.39996; d=V((math.cos(a),math.sin(a),0)); L=rnd.uniform(1.55,1.95)*(1 if not dead else .85); e=1.40-1.75*f if not dead else -1.25+rnd.gauss(0,.10); o=d*math.cos(e)+UP*math.sin(e); p=top+UP*(.25 if not dead else -.05-.95*rnd.random()*(skirt/34))+d*.08; q=[p,p+o*L*.45,p+o*L*.93-UP*L*(.10 if not dead else .04)]; x=side_of(d).lerp(UP.cross(d),0).normalized()*(L*.52*(1,1.15)[lod]); g.strip(q if lod==0 else [q[0],q[2]],[x]*(3 if lod==0 else 2),'dead' if dead else 'a',lambda z,t,f=f,dead=dead:(.58+.42*t)*(1-.22*f)*(.85 if dead else 1),lambda z,d=d:(d*.45+UP).normalized(),vee=-.22 if lod==0 else 0.)
+            dead=i>=n; f=(i+.5)/n if not dead else 0; a=i*2.39996; d=V((math.cos(a),math.sin(a),0)); L=rnd.uniform(1.55,1.95)*(1 if not dead else .85); e=1.40-1.75*f if not dead else -1.25+rnd.gauss(0,.10); o=d*math.cos(e)+UP*math.sin(e); p=top+UP*(.25 if not dead else -.05-.95*rnd.random()*(skirt/34))+d*.08; q=[p,p+o*L*.45,p+o*L*.93-UP*L*(.10 if not dead else .04)]; x=side_of(d).lerp(UP.cross(d),0).normalized()*(L*.52*(1,1.15)[lod]); g.strip(q if lod==0 else [q[0],q[2]],[x]*(3 if lod==0 else 2),'dead' if dead else 'a',lambda z,t,f=f,dead=dead:(.58+.42*t)*(1-.22*f)*(.85 if dead else 1),lambda z,d=d:(d*.45+UP).normalized(),vee=-.22 if lod==0 else 0.,loose=.22)
         lv.append(g)
     return at,lv
 
@@ -729,10 +747,8 @@ def eighteen(k):
         c=UP*(top*.52); return spots,wood,c,(5.4,3.9)[k]
     # Leaves lie flat on their plates: lit from above, dark below
     lv=[]
-    for lod in range(2):
-        rnd=random.Random(272+k); spots,wood,c,R=frame(rnd); g=Geo(at); rnd=random.Random(280+k); n=(5200,2300)[k]; n=(n,int(n*.36))[lod]; gain=(1,1.62)[lod]
-        for p,rr,sd,l in wood:
-            if l<=(2,1)[lod]: g.tube(p if lod==0 else thin(p),rr if lod==0 else thin(rr),max(3,sd if lod==0 else sd//2),.86)
+    for lod in range(3):
+        rnd=random.Random(272+k); spots,wood,c,R=frame(rnd); g=Geo(at,True); rnd=random.Random(280+k); n=(5200,2300)[k]; n=(n,n,int(n*.36))[lod]; gain=(1,1,1.62)[lod]; g.timber(wood,lod,.86)
         order=list(range(len(spots))); rnd.shuffle(order)
         for i in range(n):
             q,d=spots[order[i%len(order)]]; p=q+V((rnd.gauss(0,.10),rnd.gauss(0,.10),rnd.gauss(0,.05))); o=(p-c); s=(.68,.64)[k]*rnd.uniform(.75,1.2)*gain; sh=max(.42,min(1,.40+.46*V((o.x,o.y,o.z*1.3)).length/R+.12*o.z/R))*rnd.uniform(.88,1.06); up=(d+rv(rnd,.28)+UP*rnd.uniform(-.12,.42)).normalized(); flat=(UP+rv(rnd,.55)).normalized(); side=up.cross(flat); side=side.normalized() if side.length>.1 else side_of(up,rv(rnd)); nn=lambda x,o=o.normalized(): (UP*.75+o*.62).normalized()
@@ -762,6 +778,16 @@ def woods():          # bark of the woodland trees
     v=pg(r,9,7)*.6+pg(r,21,13)*.4; crack=np.clip(np.abs(v-.5)*11,0,1)[...,None]; out((np.array([.50,.36,.27])*(1-pg(r,8,8)[...,None]*.5)+np.array([.46,.40,.35])*pg(r,8,8)[...,None]*.5)*(.34+.72*crack)*(.85+.3*pg(r,40,90)[...,None]),'pinebark')
     dash=np.clip((pg(r,7,64)-.74)*14,0,1)*np.clip((pg(r,12,20)-.35)*5,0,1); scar=np.clip((pg(r,4,7)-.80)*14,0,1); m=np.clip(dash*.75+scar,0,1)[...,None]; out(np.array([.87,.85,.80])*(.86+.18*pg(r,8,20)[...,None])*(1-m)+np.array([.17,.15,.14])*m,'birchbark')
 
+def relief():
+    """Normal maps for the barks that are drawn here, from their own pictures: dark cracks lie deep. The pictures themselves stay as they are."""
+    for n,deep,soft in(('greybark',2.6,1),('pinebark',2.8,1),('birchbark',1.1,1),('gumbark',1.2,2),('palmbark',2.0,1)):
+        im=bpy.data.images.load(os.path.join(T,n+'_albedo.png')); im.colorspace_settings.name='Non-Color'; w,h=im.size; a=np.empty(w*h*4,np.float32); im.pixels.foreach_get(a); g=a.reshape(h,w,4)[...,:3].mean(-1); bpy.data.images.remove(im)
+        for _ in range(soft): g=sum(np.roll(g,d,x)*k for x in(0,1) for d,k in((-1,.125),(0,.25),(1,.125)))          # without a seam
+        wide=g.copy()
+        for d in(1,2,4,8): wide=(wide+np.roll(wide,d,0)+np.roll(wide,-d,0)+np.roll(wide,d,1)+np.roll(wide,-d,1))/5
+        g=(g+.6*wide)/max(1e-3,float(g.std()))*.12; x=(np.roll(g,-1,1)-np.roll(g,1,1))*deep*2; y=(np.roll(g,-1,0)-np.roll(g,1,0))*deep*2; v=np.stack([-x,-y,np.ones_like(x)],-1); v/=np.linalg.norm(v,axis=-1,keepdims=True)
+        save_png(np.concatenate([v*.5+.5,np.ones((h,w,1))],-1),os.path.join(T,n+'_normal.png')); print('RELIEF',n,'mean tilt',round(float(np.degrees(np.arccos(v[...,2])).mean()),1))
+
 def material(name,image,cut):
     m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; nt.nodes.clear(); N=nt.nodes.new; k=nt.links.new; out=N('ShaderNodeOutputMaterial'); em=N('ShaderNodeEmission'); tex=N('ShaderNodeTexImage'); tex.image=bpy.data.images.load(image,check_existing=False); col=N('ShaderNodeVertexColor'); col.layer_name='Shade'; ge=N('ShaderNodeNewGeometry'); dt=N('ShaderNodeVectorMath'); dt.operation='DOT_PRODUCT'; dt.inputs[1].default_value=V((-.45,-.55,.70)).normalized(); mr=N('ShaderNodeMapRange'); mr.inputs['From Min'].default_value=-.6; mr.inputs['To Min'].default_value=.42 if PREVIEW else 1; mr.inputs['To Max'].default_value=1.05 if PREVIEW else 1; a=N('ShaderNodeVectorMath'); a.operation='MULTIPLY'; b=N('ShaderNodeVectorMath'); b.operation='SCALE'
     k(ge.outputs['Normal'],dt.inputs[0]); k(dt.outputs['Value'],mr.inputs['Value']); k(tex.outputs['Color'],a.inputs[0]); k(col.outputs['Color'],a.inputs[1]); k(a.outputs[0],b.inputs[0]); k(mr.outputs[0],b.inputs['Scale']); k(b.outputs[0],em.inputs['Color'])
@@ -775,20 +801,21 @@ def picture(objs,path,x0,x1,z0,z1,w,h,elev=0.):
 
 if not PREVIEW and not ONLY or ONLY==['barks'] or not os.path.exists(os.path.join(T,'cactus_albedo.png')): barks()
 if not PREVIEW and not ONLY or ONLY==['barks'] or not os.path.exists(os.path.join(T,'birchbark_albedo.png')): woods()
+if not PREVIEW and not ONLY or ONLY in(['barks'],['relief']) or not os.path.exists(os.path.join(T,'greybark_normal.png')): relief()
 row=0.; shown=[]; info={}
 for name in (ONLY or KINDS):
     if name not in KINDS: continue
     at,lv=KINDS[name](); leaf=os.path.join(T,base(name)+'_leaves.png')
-    if at: save_png(at.a,leaf)
+    if at and not MODELS: save_png(at.a,leaf)
     bark=BARK.get(base(name),'bark'); bf=os.path.join(T,bark+'_albedo.png'); bf=bf if os.path.exists(bf) else os.path.join(ROOT,'Assets','Art','Trees','bark_albedo.png'); mats=[material(name+'_bark',bf,False)]+([material(name+'_leaves',leaf,True)] if at else []); objs=[g.obj(f'{name}_LOD{i}',mats) for i,g in enumerate(lv)]
     co=np.array([v.co for v in objs[0].data.vertices]); r=float(np.abs(co[:,:2]).max()); h=float(co[:,2].max()); tris=[sum(len(p.vertices)-2 for p in o.data.polygons) for o in objs]
     if PREVIEW:
         for i,o in enumerate(objs): o.location=(row+r,0,0); row+=2*r+.25*max(r,.6); shown.append(o)
         print('PLANT',name,tris,'radius',round(r,2),'height',round(h,2)); info[name]=h; continue
     if base(name) in TREES:
-        S=max(2*r,h)*1.02; picture([objs[0]],os.path.join(T,name+'_billboard.png'),-S/2,S/2,0,S,1024,1024); g=Geo(None); g.at={'all':(0,0,1,1)}
+        S=max(2*r,h)*1.02; MODELS or picture([objs[0]],os.path.join(T,name+'_billboard.png'),-S/2,S/2,0,S,1024,1024); g=Geo(None); g.at={'all':(0,0,1,1)}
         for a in(0,math.pi/2): g.card(V((0,0,0)),UP,V((math.cos(a),math.sin(a),0)),S,S,'all',1.,lambda p:((p-V((0,0,h*.5)))*(1/h)+UP*.4).normalized())
-        g.mi=[0]*len(g.mi); objs.append(g.obj(name+'_LOD2',[material(name+'_far',bf,False)])); tris.append(4)
+        g.mi=[0]*len(g.mi); objs.append(g.obj(f'{name}_LOD{len(lv)}',[material(name+'_far',bf,False)])); tris.append(4)
     for o in sc.objects: o.hide_render=False
     bpy.ops.object.select_all(action='DESELECT'); [q.select_set(True) for q in objs]
     bpy.ops.export_scene.fbx(filepath=os.path.join(T,name+'.fbx'),use_selection=True,object_types={'MESH'},apply_scale_options='FBX_SCALE_ALL',axis_forward='-Z',axis_up='Y',bake_space_transform=True,colors_type='LINEAR',path_mode='STRIP',mesh_smooth_type='OFF')

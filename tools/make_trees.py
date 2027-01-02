@@ -1,7 +1,8 @@
 """Builds the tree models with levels of detail. Run:
-blender --background --python tools/make_trees.py"""
+blender --background --python tools/make_trees.py      (-- cypress shrub: only those; -- models: only the models, every picture stays)"""
 import bpy, math, random, os, sys
-ONLY=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []      # -- cypress makes just that one
+ONLY=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []; MODELS='models' in ONLY; ONLY=[n for n in ONLY if n!='models']
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from treebend import Flex, timber
 from mathutils import Vector, Matrix, Quaternion
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T=os.path.join(ROOT,'Assets','Art','Trees')
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -20,26 +21,29 @@ def material(name,image,cutout):
     return m
 
 class Geo:
-    def __init__(s): s.v=[];s.f=[];s.uv=[];s.n=[];s.mi=[];s.c=[]
-    def tube(s,path,radii,sides,shade=.8):
-        base=len(s.v); L=0
+    def __init__(s): s.v=[];s.f=[];s.uv=[];s.n=[];s.mi=[];s.c=[];s.b=[];s.flex=Flex()
+    def tube(s,path,radii,sides,shade=.8,point=False):
+        base=len(s.v); L=0; give=[s.flex.at(q) for q in path]
         for i,(p,r) in enumerate(zip(path,radii)):
             d=(path[min(i+1,len(path)-1)]-path[max(i-1,0)]).normalized(); q=Vector((0,0,1)).rotation_difference(d)
             if i: L+=(p-path[i-1]).length
+            if point and i==len(path)-1: s.v.append(p); s.n.append(d); s.uv.append((.5*max(1,round(radii[0]*5)),L*.5)); s.c.append(shade); s.b.append((give[i],0.)); break
+            s.b+=[(give[i],0.)]*(sides+1)
             for k in range(sides+1):
                 a=k/sides*math.tau; n=q@Vector((math.cos(a),math.sin(a),0)); s.v.append(p+n*r); s.n.append(n); s.uv.append((k/sides*max(1,round(radii[0]*5)),L*.5)); s.c.append(shade)
         for i in range(len(path)-1):
             for k in range(sides):
-                a=base+i*(sides+1)+k; s.f.append((a,a+1,a+sides+2,a+sides+1)); s.mi.append(0)
-    def card(s,p,up,side,w,h,center,rad):
-        b=len(s.v); nc=up.cross(side).normalized()
+                a=base+i*(sides+1)+k; s.f.append((a,a+1,base+(i+1)*(sides+1)) if point and i==len(path)-2 else (a,a+1,a+sides+2,a+sides+1)); s.mi.append(0)
+    def card(s,p,up,side,w,h,center,rad,bend=0.):
+        """A spray of leaves. bend folds it along its diagonal, for no more triangles than a flat one."""
+        b=len(s.v); nc=up.cross(side).normalized(); give=s.flex.at(p)
         for u,v in((-.5,0),(.5,0),(.5,1),(-.5,1)):
-            q=p+side*(u*w)+up*(v*h); out=(q-center); n=(out.normalized()*.85+Vector((0,0,.35))+nc*.0).normalized()
+            q=p+side*(u*w)+up*(v*h)+nc*(bend*h*(.5 if (u>0)==(v>0) else -.5)); s.b.append((give,v)); out=(q-center); n=(out.normalized()*.85+Vector((0,0,.35))+nc*.0).normalized()
             s.v.append(q); s.n.append(n); s.uv.append((u+.5,v)); s.c.append(max(.42,min(1.0,.30+.75*out.length/rad+.12*(q.z-center.z)/rad)))
         s.f.append((b,b+1,b+2,b+3)); s.mi.append(1)
     def obj(s,name,mats):
-        me=bpy.data.meshes.new(name); me.from_pydata(s.v,[],s.f); uv=me.uv_layers.new(name='UV'); ca=me.color_attributes.new('Shade','BYTE_COLOR','CORNER')
-        for l in me.loops: uv.data[l.index].uv=s.uv[l.vertex_index]; c=s.c[l.vertex_index]; ca.data[l.index].color=(c,c,c,1)
+        me=bpy.data.meshes.new(name); me.from_pydata(s.v,[],s.f); uv=me.uv_layers.new(name='UV'); be=me.uv_layers.new(name='Bend'); uv=me.uv_layers['UV']; me.uv_layers.active_index=0; ca=me.color_attributes.new('Shade','BYTE_COLOR','CORNER')
+        for l in me.loops: uv.data[l.index].uv=s.uv[l.vertex_index]; g=s.b[l.vertex_index]; be.data[l.index].uv=(1+g[0],g[1]); c=s.c[l.vertex_index]; ca.data[l.index].color=(c,c,c,1)
         for m in mats: me.materials.append(m)
         for p,i in zip(me.polygons,s.mi): p.material_index=min(i,len(mats)-1); p.use_smooth=True
         me.normals_split_custom_set_from_vertices(s.n); o=bpy.data.objects.new(name,me); sc.collection.objects.link(o); return o
@@ -96,22 +100,24 @@ def cypress(seed,H,lean=.22,limbs=12,flat=1.):
 def build(name,wood,cards,c,R,leafimg):
     if ONLY and name not in ONLY: return
     bark=material(name+'_bark','bark_albedo.png',False); lv=material(name+'_leaves',leafimg,True); objs=[]
-    for lod,(frac,gain,maxlev,div) in enumerate(((1,1,2,1),(.40,1.55,1,2))):
-        g=Geo()
+    for lod,(frac,gain) in enumerate(((1,1),(.66,1.2),(.40,1.55))):
+        g=Geo(); rnd=random.Random(7)
+        for p,r,s,l in wood: g.flex.add(p,r)
         for p,r,s,l in wood:
-            if l<=maxlev: g.tube(p if lod==0 else p[::2]+([p[-1]] if len(p)%2==0 else []),r if lod==0 else r[::2]+([r[-1]] if len(r)%2==0 else []),max(3,s//div))
-        for p,u,s,w,h,*own in cards[:int(len(cards)*frac)]: g.card(p,u,s,w*gain,h*(gain if name!='conifer' else 1.15),*(own or (c,R)))
+            t=timber(p,r,s,l,lod)
+            if t: g.tube(t[0],t[1],t[2],point=t[3])
+        for p,u,s,w,h,*own in cards[:int(len(cards)*frac)]: g.card(p,u,s,w*gain,h*(gain if name!='conifer' else 1.15),*(own or (c,R)),bend=.24*rnd.choice((-1,1))*rnd.uniform(.5,1))
         objs.append(g.obj(f'{name}_LOD{lod}',[bark,lv]))
     o=objs[0]; zs=[v.co.z for v in o.data.vertices]; w=2*max(max(abs(v.co.x),abs(v.co.y)) for v in o.data.vertices); h=max(zs)
     # Billboard picture for far trees
     for q in objs[1:]: q.hide_render=True
     cam=bpy.data.cameras.new('c'); cam.type='ORTHO'; S=max(w,h)*1.02; cam.ortho_scale=S; co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); co.location=(0,-80,S/2); co.rotation_euler=(math.pi/2,0,0); sc.camera=co
     sc.render.engine='CYCLES'; sc.cycles.samples=24; sc.cycles.transparent_max_bounces=64; sc.cycles.use_denoising=False; sc.render.film_transparent=True; sc.render.resolution_x=sc.render.resolution_y=1024
-    sc.view_settings.view_transform='Standard'; sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA'; sc.render.filepath=os.path.join(T,name+'_billboard.png'); bpy.ops.render.render(write_still=True)
+    sc.view_settings.view_transform='Standard'; sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA'; sc.render.filepath=os.path.join(T,name+'_billboard.png'); MODELS or bpy.ops.render.render(write_still=True)
     g=Geo()
     for a in(0,math.pi/2,): 
         side=Vector((math.cos(a),math.sin(a),0)); g.card(Vector((0,0,0)),Vector((0,0,1)),side,S,S,c,R)
-    b=g.obj(name+'_LOD2',[material(name+'_far','bark_albedo.png',False)]); objs.append(b)
+    b=g.obj(name+'_LOD3',[material(name+'_far','bark_albedo.png',False)]); objs.append(b)
     for q in objs: q.hide_render=False
     bpy.ops.object.select_all(action='DESELECT')
     for q in objs: q.select_set(True)

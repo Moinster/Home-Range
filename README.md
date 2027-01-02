@@ -10,7 +10,19 @@ I started with a simple web page, to see if I could build my own range software.
 
 **Launch monitors:** the Garmin R10 works natively, by Bluetooth, with no other program. Any other launch monitor works if it has a connector for GSPro; GSPro itself isn't needed. You can also [run two at once](#two-launch-monitors-at-once).
 
-[How it started](#how-it-started) · [Courses](#courses) · [What it does](#what-it-does) · [Play with others](#play-with-others) · [Your phone](#your-phone-as-a-yardage-book) · [Quick start](#quick-start) · [What it runs on](#what-it-runs-on) · [Get more courses](#get-more-courses) · [Known issues](#known-issues) · [Ways to help](#ways-to-help) · [Build it yourself](#build-it-yourself) · [Licenses](#credits-and-licenses)
+[What's new](#whats-new) · [How it started](#how-it-started) · [Courses](#courses) · [What it does](#what-it-does) · [Play with others](#play-with-others) · [Your phone](#your-phone-as-a-yardage-book) · [Quick start](#quick-start) · [What it runs on](#what-it-runs-on) · [Get more courses](#get-more-courses) · [Known issues](#known-issues) · [Ways to help](#ways-to-help) · [Build it yourself](#build-it-yourself) · [Licenses](#credits-and-licenses)
+
+## What's new
+
+**1.1, January 2027**
+
+- **Trees** sway as a whole in the wind, with stiff trunks and loose tips, and have relief on their bark. They fade from one level of detail to the next instead of popping.
+- **Grass and plants:** tall grass no longer ends in a visible line, and short grass thins out gradually. Bushes, flowers and ferns bend in the same gusts as the grass, and plants of one kind differ a little in color.
+- **No more bright dots** on grass and sand in low sun.
+- **Bluer skies:** sunny days have fewer clouds, and a new **Clouds** setting goes from none to many.
+- **Trees that come with a course** get all of this too: up to four levels of detail, wind and bark relief. [Tree files](docs/courses/tree-files.md) explains how to make them.
+- **Courses in Scotland:** **Add a course** now works there too, with ground heights from laser surveys.
+- **A library for course builders**, to use the same trees, buildings and objects in more than one course. It starts empty. [More about the library](docs/courses/library.md).
 
 ## How it started
 
@@ -124,25 +136,25 @@ You need Windows 10 or 11, 64 bit, and a graphics card that supports DirectX 11.
 
 | Course | Low (F1) | Medium (F2) | High (F3) | Ultra (F4) |
 |---|---|---|---|---|
-| Granite Lake | 91 to 211 | 44 to 107 | 23 to 94 | 14 to 48 |
-| Coast to Coast | 423 to 588 | 285 to 396 | 235 to 262 | 69 to 85 |
-| Summit Falls | 460 to 751 | 242 to 365 | 142 to 268 | 61 to 131 |
-| Woodward Oaks | 525 to 640 | 366 to 454 | 276 to 290 | 99 to 110 |
-| Lantern Point | 387 to 775 | 292 to 475 | 152 to 358 | 49 to 194 |
+| Granite Lake | 91 to 214 | 40 to 100 | 23 to 88 | 12 to 43 |
+| Coast to Coast | 446 to 687 | 291 to 403 | 226 to 270 | 69 to 89 |
+| Summit Falls | 465 to 807 | 243 to 374 | 146 to 277 | 64 to 134 |
+| Woodward Oaks | 535 to 707 | 393 to 470 | 270 to 303 | 97 to 113 |
+| Lantern Point | 396 to 873 | 292 to 492 | 167 to 398 | 51 to 201 |
 
-I measured these on my desktop PC with an NVIDIA RTX 3070 at 1920x1080, with the camera standing still. I haven't measured other graphics cards.
+I measured these with version 1.1 on my desktop PC with an NVIDIA RTX 3070 at 1920x1080, with the camera standing still. I haven't measured other graphics cards.
 
 Quality is picked for your PC and can be changed with F1 to F4. F4 is [Ultra](docs/guide.md#ultra-graphics), for a strong graphics card: fuller trees, plants on the floor of the woods, richer light and water. The game never picks it by itself.
 
 ## Get more courses
 
-### Real courses in the United States
+### Real courses in the United States and Scotland
 
 1. On the start screen, choose **Courses**, then **Add a course**.
 2. Type the course's name and town, press **Search**, and choose it.
 3. Check the holes and the scorecard, and press **Build the course**.
 
-The game gets the holes from [OpenStreetMap](https://www.openstreetmap.org) and the ground heights and photo from public US government data. The course's holes have to be drawn on OpenStreetMap. If they aren't, anyone can add them. [More about real courses](docs/courses/README.md#add-a-real-course).
+The game gets the holes from [OpenStreetMap](https://www.openstreetmap.org) and the ground heights from public government data. In the United States it also gets a photo; for Scotland there is no free one, so you see a drawn map instead. The course's holes have to be drawn on OpenStreetMap. If they aren't, anyone can add them. [More about real courses](docs/courses/README.md#add-a-real-course).
 
 ### Bring your own AI agent and build the course of your dreams
 
@@ -156,7 +168,7 @@ The agent draws the holes, shapes the ground, plants trees, builds the course an
 
 ### By hand
 
-Every course you add or make can be opened in [Blender or Unity](docs/courses/blender-and-unity.md) and brought back, with [your own flags, tee markers, grass, trees and objects](docs/courses/own-look.md). The [course guides](docs/courses/README.md) cover all of it, also how to [share a course](docs/courses/sharing.md).
+Every course you add or make can be opened in [Blender or Unity](docs/courses/blender-and-unity.md) and brought back, with [your own flags, tee markers, grass, trees and objects](docs/courses/own-look.md). If you model trees, read [Tree files](docs/courses/tree-files.md). The [course guides](docs/courses/README.md) cover all of it, also how to [share a course](docs/courses/sharing.md).
 
 ## Known issues
 

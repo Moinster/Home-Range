@@ -15,7 +15,7 @@ namespace HomeRange.Making
     /// The free servers ask apps to say who they are, to search only on request and to make one call at a time.</summary>
     public class Fetch
     {
-        const string Agent = "HomeRangeCourseBuilder/1.0 (desktop golf simulator)", Usgs = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage", Plain = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export", Photo = "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage";
+        public const string Agent = "HomeRangeCourseBuilder/1.0 (desktop golf simulator)"; const string Usgs = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage", Plain = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export", Photo = "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer/exportImage";
         static readonly string[] Maps = { "https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter" };
         public class Found { public string Name, Place, Osm, Country; public double Lat, Lon, South, North, West, East; }
         public class Bounds { public double west, south, east, north; }
@@ -36,12 +36,14 @@ namespace HomeRange.Making
         IEnumerator Patient(string url, string what, Action<byte[]> got) { for (int i = 0; i < 3; i++) { yield return Get(UnityWebRequest.Get(url), 180, what, got); if (Error == null || !Tired || i == 2) break; Say($"{what}: the server is busy, trying again"); float end = Time.realtimeSinceStartup + 4 + 8 * i; while (Time.realtimeSinceStartup < end) yield return null; } }
         public IEnumerator Search(string text, Action<List<Found>> done)
         {
-            List<Found> Read(byte[] b) => JArray.Parse(System.Text.Encoding.UTF8.GetString(b)).Where(j => (string)j["type"] == "golf_course").Select(j => { var a = j["address"]; var x = j["boundingbox"].Select(v => double.Parse((string)v, CultureInfo.InvariantCulture)).ToArray(); string town = (string)(a?["city"] ?? a?["town"] ?? a?["village"] ?? a?["municipality"] ?? a?["county"]), state = (string)a?["state"]; return new Found { Name = (string)j["name"] ?? "", Place = string.Join(", ", new[] { town, state }.Where(s => !string.IsNullOrEmpty(s))), Country = (string)a?["country_code"], Osm = $"{(string)j["osm_type"]}/{(string)j["osm_id"]}", Lat = double.Parse((string)j["lat"], CultureInfo.InvariantCulture), Lon = double.Parse((string)j["lon"], CultureInfo.InvariantCulture), South = x[0], North = x[1], West = x[2], East = x[3] }; }).Where(f => f.Osm.StartsWith("way/") || f.Osm.StartsWith("relation/")).ToList();
+            List<Found> Read(byte[] b) => JArray.Parse(System.Text.Encoding.UTF8.GetString(b)).Where(j => (string)j["type"] == "golf_course").Select(j => { var a = j["address"]; var x = j["boundingbox"].Select(v => double.Parse((string)v, CultureInfo.InvariantCulture)).ToArray(); string town = (string)(a?["city"] ?? a?["town"] ?? a?["village"] ?? a?["municipality"] ?? a?["county"]), state = (string)a?["state"]; return new Found { Name = (string)j["name"] ?? "", Place = string.Join(", ", new[] { town, state?.Replace("Alba / Scotland", "Scotland") }.Where(s => !string.IsNullOrEmpty(s))), Country = (string)a?["country_code"], Osm = $"{(string)j["osm_type"]}/{(string)j["osm_id"]}", Lat = double.Parse((string)j["lat"], CultureInfo.InvariantCulture), Lon = double.Parse((string)j["lon"], CultureInfo.InvariantCulture), South = x[0], North = x[1], West = x[2], East = x[3] }; }).Where(f => f.Osm.StartsWith("way/") || f.Osm.StartsWith("relation/")).ToList();
             string Url(string s) => At("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=12&q=" + UnityWebRequest.EscapeURL(s)); var o = new List<Found>();
             // Courses are often on the map under a plainer name than the sign at the gate says
             string plain = System.Text.RegularExpressions.Regex.Replace(text, @"\b(golf|links|course|club|country|resort|gc|cc|the)\b", " ", System.Text.RegularExpressions.RegexOptions.IgnoreCase), bare = System.Text.RegularExpressions.Regex.Replace(plain, @"\s+", " ").Replace(" ,", ",").Trim(' ', ',');
             string With(string kind) => bare.Contains(",") ? bare.Insert(bare.IndexOf(','), kind) : bare + kind; foreach (string ask in new[] { text, With(" golf course"), With(" golf"), bare }.Where(q => q.Length > 2).Distinct(StringComparer.OrdinalIgnoreCase)) { yield return Get(UnityWebRequest.Get(Url(ask)), 20, "Search", b => o = Read(b)); if (Error != null || o.Count > 0) break; } done(o);
         }
+        /// <summary>True where there are open ground heights for this course.</summary>
+        public static bool Covers(Found f) => f.Country == "us" || f.Country == "gb" && f.Place.EndsWith("Scotland") && Scotland.Here(f.Lat, f.Lon);
         public IEnumerator Map(Found f, string folder)
         {
             double kx = Math.Cos(f.Lat * Math.PI / 180) * 111320, side = Math.Max(1100, Math.Max((f.North - f.South) * 111200, (f.East - f.West) * kx) + 400), cy = (f.North + f.South) / 2, cx = (f.East + f.West) / 2, dy = side / 2 / 111200, dx = side / 2 / kx; string box = $"({N(cy - dy)},{N(cx - dx)},{N(cy + dy)},{N(cx + dx)})", ask = $"[out:xml][timeout:60][maxsize:100000000];(nwr[golf]{box};wr[leisure=golf_course]{box};wr[natural~\"^(water|wood|scrub|heath|grassland|wetland|coastline|cliff|beach|sand|shoal|bare_rock|rock|stone|scree|shingle)$\"]{box};wr[landuse=forest]{box};way[waterway]{box};way[golf_cart]{box};);out body;>;out skel qt;";
@@ -73,6 +75,11 @@ namespace HomeRange.Making
         {
             Error = null; string dir = Path.Combine(folder, "source"), note = Path.Combine(dir, "land.json"), gf = Path.Combine(dir, "ground.tif"), pf = Path.Combine(dir, "photo.jpg"); float h = size / 2 + 8; var c = new[] { o.From(-h, -h), o.From(h, -h), o.From(-h, h), o.From(h, h) }; var b = new Bounds { west = c.Min(p => p.lon), east = c.Max(p => p.lon), south = c.Min(p => p.lat), north = c.Max(p => p.lat) };
             if (File.Exists(note)) { var was = JsonConvert.DeserializeObject<Bounds>(File.ReadAllText(note)); const double e = 1e-5; if (was.west <= b.west + e && was.east >= b.east - e && was.south <= b.south + e && was.north >= b.north - e) b = was; else { File.Delete(gf); foreach (var old in Directory.GetFiles(dir, "photo*.jpg")) File.Delete(old); } } Directory.CreateDirectory(dir); File.WriteAllText(note, JsonConvert.SerializeObject(b));
+            if (Scotland.Here(o.Lat, o.Lon))
+            {
+                // No open aerial photo exists for Scotland: trees come from the height of what stands on the ground, and the pictures are drawn
+                if (File.Exists(gf) && File.Exists(Path.Combine(dir, "above.tif"))) yield break; var s = new Scotland(At, t => Say(t)) { Host = Host }; yield return s.Fill(b, Mathf.Clamp(Mathf.CeilToInt(2 * h / .7f), 512, 4000), dir); Error = s.Error; yield break;
+            }
             string Url(string s, int px, string more) => At($"{s}?f=image&bbox={N(b.west)},{N(b.south)},{N(b.east)},{N(b.north)}&bboxSR=4326&imageSR=4326&size={px},{px}&adjustAspectRatio=false&{more}");
             if (!File.Exists(gf)) { yield return Patient(Url(Usgs, Mathf.Clamp(Mathf.CeilToInt(2 * h), 512, 3000), "format=tiff&pixelType=F32&interpolation=RSP_BilinearInterpolation"), "Ground height", d => { if (d.Length > 1000 && d[0] == d[1] && (d[0] == 'I' || d[0] == 'M')) File.WriteAllBytes(gf, d); }); if (Error == null && !File.Exists(gf)) Error = "Ground height: the server sent something else. Please try again later."; if (Error != null) yield break; }
 // The photo comes in pieces: the server gives up on one big picture
@@ -90,10 +97,14 @@ namespace HomeRange.Making
             if (bad != null) { Say("The detailed photo is not available, getting a simpler one"); yield return Patient(At($"{Plain}?f=image&bbox={N(b.west)},{N(b.south)},{N(b.east)},{N(b.north)}&bboxSR=4326&imageSR=4326&size={Mathf.Min(px, 4000)},{Mathf.Min(px, 4000)}&format=jpg"), "Aerial photo", d => { if (d.Length > 1000 && d[0] == 0xFF && d[1] == 0xD8) File.WriteAllBytes(pf, d); }); if (File.Exists(pf)) { bad = null; Simple = true; } } Error = bad;
         }
         public static Sheet ReadGround(string folder) { var s = Corners(folder); s.Height = HeightTiff.Read(File.ReadAllBytes(Path.Combine(folder, "source", "ground.tif")), out s.W, out s.H); return s; }
-        /// <summary>Needs the main thread, because Unity unpacks the picture.</summary>
+        /// <summary>How far trees, bushes and houses stand up from the ground, or null where no survey measured it.</summary>
+        public static Sheet ReadAbove(string folder) { string f = Path.Combine(folder, "source", "above.tif"); if (!File.Exists(f)) return null; var s = Corners(folder); s.Height = HeightTiff.Read(File.ReadAllBytes(f), out s.W, out s.H); return s; }
+        /// <summary>Who measured the ground, when it was not the US Geological Survey.</summary>
+        public static string CreditOf(string folder) { string f = Path.Combine(folder, "source", "credit.txt"); return File.Exists(f) ? File.ReadAllText(f) : null; }
+        /// <summary>Needs the main thread, because Unity unpacks the picture. Null where there is no open photo.</summary>
         public static Sheet ReadPhoto(string folder)
         {
-            var s = Corners(folder); string dir = Path.Combine(folder, "source"); var files = File.Exists(Path.Combine(dir, "photo.jpg")) ? new[] { Path.Combine(dir, "photo.jpg") } : Directory.GetFiles(dir, "photo-*.jpg"); int k = files.Length == 1 && files[0].EndsWith("photo.jpg") ? 1 : int.Parse(Path.GetFileName(files[0]).Split('-')[1]);
+            if (CreditOf(folder) != null) return null; var s = Corners(folder); string dir = Path.Combine(folder, "source"); var files = File.Exists(Path.Combine(dir, "photo.jpg")) ? new[] { Path.Combine(dir, "photo.jpg") } : Directory.GetFiles(dir, "photo-*.jpg"); int k = files.Length == 1 && files[0].EndsWith("photo.jpg") ? 1 : int.Parse(Path.GetFileName(files[0]).Split('-')[1]);
             for (int f = 0; f < k * k; f++)
             {
                 string from = k == 1 && files.Length == 1 ? files[0] : Path.Combine(dir, $"photo-{k}-{f / k}-{f % k}.jpg"); var t = new Texture2D(2, 2, TextureFormat.RGB24, false); if (!t.LoadImage(File.ReadAllBytes(from))) { File.Delete(from); throw new Exception("Part of the aerial photo is damaged. Please build again to fetch it once more."); } int w = t.width, h = t.height; if (s.Photo == null) { s.W = w * k; s.H = h * k; s.Photo = new Color32[s.W * s.H]; }

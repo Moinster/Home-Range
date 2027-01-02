@@ -248,6 +248,97 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
+  - {fileID: 2100000, guid: 187b5b4aafb1ccc42869690554429025, type: 2}
+  - {fileID: 2100000, guid: c4d2054035d557b4aa10b5d0060183ad, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6645890877801433509
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2423910955425662127}
+  - component: {fileID: 7130910895742728311}
+  - component: {fileID: 800816394057423348}
+  m_Layer: 0
+  m_Name: LOD3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2423910955425662127
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6645890877801433509}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3201019453504832981}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &7130910895742728311
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6645890877801433509}
+  m_Mesh: {fileID: 6581026226701052815, guid: eeff67d5492c0c443bb510c7a49c9663, type: 3}
+--- !u!23 &800816394057423348
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6645890877801433509}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
   - {fileID: 2100000, guid: 5eaba84013cbde64cb92aa58e143302b, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -305,6 +396,7 @@ Transform:
   - {fileID: 3399098121440159609}
   - {fileID: 1923755265110243085}
   - {fileID: 865434300668450856}
+  - {fileID: 2423910955425662127}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!205 &5976076237225953925
@@ -315,23 +407,27 @@ LODGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7814140653690985303}
   serializedVersion: 3
-  m_LocalReferencePoint: {x: 0, y: 7.04481, z: 0}
-  m_Size: 14.746442
-  m_FadeMode: 0
+  m_LocalReferencePoint: {x: 0, y: 7.0439453, z: 0}
+  m_Size: 14.748171
+  m_FadeMode: 1
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
   m_LODs:
-  - screenRelativeHeight: 0.34
-    fadeTransitionWidth: 0
+  - screenRelativeHeight: 0.55
+    fadeTransitionWidth: 0.15
     renderers:
     - renderer: {fileID: 75272432616590359}
-  - screenRelativeHeight: 0.12
-    fadeTransitionWidth: 0
+  - screenRelativeHeight: 0.28
+    fadeTransitionWidth: 0.15
     renderers:
     - renderer: {fileID: 6126105285552426878}
-  - screenRelativeHeight: 0.004
-    fadeTransitionWidth: 0
+  - screenRelativeHeight: 0.12
+    fadeTransitionWidth: 0.15
     renderers:
     - renderer: {fileID: 8924166189485346774}
+  - screenRelativeHeight: 0.004
+    fadeTransitionWidth: 0.15
+    renderers:
+    - renderer: {fileID: 800816394057423348}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0

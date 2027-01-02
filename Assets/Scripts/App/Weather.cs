@@ -10,20 +10,21 @@ namespace HomeRange.App
         public static readonly string[] Times = { "Sunrise", "Morning", "Afternoon", "Sunset" }, Skies = { "Sunny", "Cloudy", "Overcast", "Rain", "Mist" }, Winds = { "Calm", "Light", "Breezy", "Strong" };
         public static readonly string[] Froms = { "Any direction", "North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest" };
         static readonly float[] Speed = { 0, 6, 12, 20 };
-        public static readonly string[] Suns = { "Stands still", "Real time", "Faster" }; static readonly float[] Pace = { 0, 1, 4 };        // how many times faster than a real day
+        public static readonly string[] Suns = { "Stands still", "Real time", "Faster" }, Amounts = { "None", "A few", "Some", "Many" }; static readonly float[] Pace = { 0, 1, 4 };        // how many times faster than a real day
         class Hour { public float At, Az, El, Sun, Day, Glow, Mist, Dew; public Vector3 Zenith, Horizon, Light; }
         // The day from first light to last. At is the hour of the clock; Starts are the four hours a player can pick
         static readonly Hour[] Day =
         {
             new Hour { At = 6.1f, Az = 71, El = 5, Sun = 2.9f, Day = .85f, Zenith = new Vector3(.12f, .20f, .42f), Horizon = new Vector3(.92f, .55f, .36f), Light = new Vector3(1, .52f, .25f), Glow = .95f, Mist = 1, Dew = 1 },
             new Hour { At = 7, Az = 80, El = 12, Sun = 3.4f, Day = .95f, Zenith = new Vector3(.13f, .24f, .48f), Horizon = new Vector3(.88f, .60f, .42f), Light = new Vector3(1, .62f, .34f), Glow = .8f, Mist = 1, Dew = 1 },
-            new Hour { At = 9.3f, Az = 110, El = 31, Sun = 2.15f, Day = .95f, Zenith = new Vector3(.09f, .23f, .56f), Horizon = new Vector3(.62f, .74f, .86f), Light = new Vector3(1, .88f, .70f), Glow = .25f, Mist = .4f, Dew = .8f },
-            new Hour { At = 12.6f, Az = 176, El = 62, Sun = 2.2f, Day = 1, Zenith = new Vector3(.07f, .20f, .56f), Horizon = new Vector3(.57f, .72f, .89f), Light = new Vector3(1, .92f, .77f), Glow = .08f, Mist = 0, Dew = .6f },
-            new Hour { At = 14.8f, Az = 228.2f, El = 50.8f, Sun = 2.3f, Day = 1, Zenith = new Vector3(.075f, .21f, .56f), Horizon = new Vector3(.58f, .72f, .88f), Light = new Vector3(1, .90f, .73f), Glow = .1f, Mist = 0, Dew = .55f },
+            new Hour { At = 9.3f, Az = 110, El = 31, Sun = 2.15f, Day = .95f, Zenith = new Vector3(.075f, .22f, .58f), Horizon = new Vector3(.62f, .74f, .86f), Light = new Vector3(1, .88f, .70f), Glow = .25f, Mist = .4f, Dew = .8f },
+            new Hour { At = 12.6f, Az = 176, El = 62, Sun = 2.2f, Day = 1, Zenith = new Vector3(.055f, .19f, .60f), Horizon = new Vector3(.57f, .72f, .89f), Light = new Vector3(1, .92f, .77f), Glow = .08f, Mist = 0, Dew = .6f },
+            new Hour { At = 14.8f, Az = 228.2f, El = 50.8f, Sun = 2.3f, Day = 1, Zenith = new Vector3(.058f, .195f, .60f), Horizon = new Vector3(.58f, .72f, .88f), Light = new Vector3(1, .90f, .73f), Glow = .1f, Mist = 0, Dew = .55f },
+            new Hour { At = 17, Az = 260, El = 29, Sun = 2.5f, Day = .97f, Zenith = new Vector3(.065f, .195f, .56f), Horizon = new Vector3(.63f, .70f, .82f), Light = new Vector3(1, .82f, .60f), Glow = .3f, Mist = 0, Dew = .55f },
             new Hour { At = 18.8f, Az = 280, El = 11, Sun = 3.4f, Day = .88f, Zenith = new Vector3(.11f, .17f, .40f), Horizon = new Vector3(.95f, .46f, .24f), Light = new Vector3(1, .47f, .20f), Glow = 1, Mist = .2f, Dew = .6f },
             new Hour { At = 19.5f, Az = 287, El = 5.5f, Sun = 3, Day = .8f, Zenith = new Vector3(.10f, .14f, .34f), Horizon = new Vector3(.92f, .38f, .20f), Light = new Vector3(1, .38f, .15f), Glow = 1, Mist = .35f, Dew = .7f },
         };
-        static readonly int[] Starts = { 1, 2, 4, 5 }; const float Last = 19.5f;
+        static readonly int[] Starts = { 1, 2, 4, 6 }; const float Last = 19.5f;
         static Vector3 Way(Hour h) => Quaternion.Euler(-h.El, h.Az, 0) * Vector3.forward;
         /// <summary>The light at any hour, between the ones above.</summary>
         static Hour Mix(float at, out Vector3 toSun)
@@ -35,9 +36,11 @@ namespace HomeRange.App
             return new Hour { At = at, El = Mathf.Asin(toSun.y) * Mathf.Rad2Deg, Sun = L(a.Sun, b.Sun), Day = L(a.Day, b.Day), Glow = L(a.Glow, b.Glow), Mist = L(a.Mist, b.Mist), Dew = L(a.Dew, b.Dew), Zenith = M(a.Zenith, b.Zenith), Horizon = M(a.Horizon, b.Horizon), Light = M(a.Light, b.Light) };
         }
         //                                 cover, sun, grey, shadow, fog
-        static readonly float[][] Kinds = { new[] { .46f, 1, 0, .92f, .0009f }, new[] { .74f, .8f, .2f, .9f, .0011f }, new[] { 1.15f, .16f, .92f, .45f, .0017f }, new[] { 1.2f, .08f, 1, .3f, .0034f }, new[] { .9f, .32f, .8f, .45f, .0085f } };
+        static readonly float[][] Kinds = { new[] { .36f, 1, 0, .92f, .0009f }, new[] { .74f, .8f, .2f, .9f, .0011f }, new[] { 1.15f, .16f, .92f, .45f, .0017f }, new[] { 1.2f, .08f, 1, .3f, .0034f }, new[] { .9f, .32f, .8f, .45f, .0085f } };
         // How dark the shadows of clouds are, and how much mist can stay, in each weather and wind
         static readonly float[] Shade = { .8f, .68f, 0, 0, 0 }, Keeps = { 1, 1, .6f, .25f, 1 }, Blows = { 1, .85f, .45f, .15f };
+        // On a sunny day the player picks how many clouds there are. In the sky over a course: none, about 8%, 20% and 45%
+        static readonly float[] Sunny = { -1, .36f, .425f, .5f }; static float Cover(Options o) => o.sky == 0 ? Sunny[o.clouds] : Kinds[o.sky][0];
         RangeApp app; Material sky, photo, rainMat; GameObject rain; Mesh drops; float photoSun, photoShadow, photoFog, baseMph, baseToward; Color photoColor, skyA, equatorA, groundA, fogA; Quaternion photoTurn;
         Clouds clouds; Texture2D mistMap; bool real; int startTime = -1, startPace = -1; float nextLook, nextFace, nextGlow; Vector3 toSun, windowsAt; Hour now;
         /// <summary>The hour of the clock on the course, and whether mist and rays are drawn on this PC.</summary>
@@ -54,7 +57,7 @@ namespace HomeRange.App
         public void Apply()
         {
             var o = app.Options; if (startTime != o.time || startPace != o.sunMoves) { startTime = o.time; startPace = o.sunMoves; if (!Online.IsGuest) Match.SkyAge = 0; }
-            real = o.sunMoves == 0 && o.time == 2 && o.sky == 0;       // a sunny afternoon that stands still has a photographed sky
+            real = o.sunMoves == 0 && o.time == 2 && o.sky == 0 && o.clouds == 3;       // a sunny afternoon with many clouds that stands still has a photographed sky
             Air.Wet = o.sky == 3; baseMph = app.Round == null ? 0 : Speed[o.wind]; baseToward = o.windFrom == 0 ? Match.Wind : (o.windFrom - 1) * 45 + 180; Breeze(); Look(); Rain(o.sky == 3); if (real) clouds.Off(); else Drift(true); DynamicGI.UpdateEnvironment(); Mirror(); nextGlow = Time.unscaledTime + 45; windowsAt = toSun; if (app.Windows) app.Windows.Again(); app.PuttOptions();
         }
         /// <summary>Another graphics level, or mist switched on or off.</summary>
@@ -63,7 +66,7 @@ namespace HomeRange.App
         void Drift(bool all = false)
         {
             // Everything follows from the age of the sky and the round's own number, never from the frames of this PC
-            var o = app.Options; float age = (float)Match.SkyAge, toward = baseToward * Mathf.Deg2Rad; var w = new Vector2(Mathf.Sin(toward), Mathf.Cos(toward)) * (.004f + Speed[o.wind] * .0011f); clouds.Draw(app.cam.transform.position, new Vector2(Match.Wind * .371f, Match.Wind * .113f) - w * age, age * .0025f, Shade[o.sky], toSun, Kinds[o.sky][0], app.Quality.Level, all);
+            var o = app.Options; float age = (float)Match.SkyAge, toward = baseToward * Mathf.Deg2Rad; var w = new Vector2(Mathf.Sin(toward), Mathf.Cos(toward)) * (.004f + Speed[o.wind] * .0011f); clouds.Draw(app.cam.transform.position, new Vector2(Match.Wind * .371f, Match.Wind * .113f) - w * age, age * .0025f, Shade[o.sky], toSun, Cover(o), app.Quality.Level, all);
         }
         /// <summary>The light and the air for this moment.</summary>
         void Look()

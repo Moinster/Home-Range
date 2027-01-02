@@ -144,6 +144,8 @@ namespace HomeRange.Making
                     for (int k = a + 5; k <= b - 5; k++) for (float z = -1.8f; z <= 1.8f; z += cell * .7f) for (float x = -1.8f; x <= 1.8f; x += cell * .7f) if (x * x + z * z < 3.3f) path[C(p[k].y + z) * SR + C(p[k].x + x)] = false; i = b + 2;
                 }
             }
+            // Old stone bridges are marked on the map by what they are paved with
+            foreach (var a in map?.Lines ?? new List<MapData.Area>()) { string sf = a.Tag("surface") ?? "", br = a.Tag("bridge"); if (br == null || br == "no" || !(sf.Contains("cobblestone") || sf == "stone" || sf == "sett" || a.Tag("bridge:structure") == "arch") || a.Tag("highway") != "path" && a.Tag("highway") != "footway") continue; var l = Flats(a.Rings[0]).ToArray(); var m = Along(l, Long(l) / 2); foreach (var b in o) if (b.line.Any(v => Vector2.Distance(V(v), m) < 3)) { b.kind = "stone"; b.width = 2.5f; } }
             // The same gap found along two lines that run on top of each other is one bridge
             for (int i = o.Count - 1; i > 0; i--) { var m = V(o[i].line[o[i].line.Length / 2]); if (o.Take(i).Any(q => q.line.Any(v => Vector2.Distance(V(v), m) < 1.5f))) o.RemoveAt(i); } return o;
         }
@@ -152,7 +154,7 @@ namespace HomeRange.Making
         /// <summary>Where the photo shows trees standing close together.</summary>
         bool[] Thick(List<(float x, float z, float r, float blue)> trees)
         {
-            const int n = 1024; float half = Size / 2, k = n / Size; var a = new float[n * n]; foreach (var t in trees) { float r = t.r * k; int cx = (int)((t.x + half) * k), cz = (int)((t.z + half) * k), e = Mathf.CeilToInt(r); for (int z = Mathf.Max(0, cz - e); z <= Mathf.Min(n - 1, cz + e); z++) for (int x = Mathf.Max(0, cx - e); x <= Mathf.Min(n - 1, cx + e); x++) if ((x - cx) * (x - cx) + (z - cz) * (z - cz) <= r * r) a[z * n + x] = 1; }
+            const int n = 1024; float half = Size / 2, k = n / Size; var a = new float[n * n]; foreach (var t in trees) { if (t.blue < -50) continue; float r = t.r * k; int cx = (int)((t.x + half) * k), cz = (int)((t.z + half) * k), e = Mathf.CeilToInt(r); for (int z = Mathf.Max(0, cz - e); z <= Mathf.Min(n - 1, cz + e); z++) for (int x = Mathf.Max(0, cx - e); x <= Mathf.Min(n - 1, cx + e); x++) if ((x - cx) * (x - cx) + (z - cz) * (z - cz) <= r * r) a[z * n + x] = 1; }
             a = Raster.Blur(a, n, n, 9 * k); var o = new bool[SR * SR]; Parallel.For(0, SR, z => { for (int x = 0; x < SR; x++) o[z * SR + x] = Raster.At(a, n, n, (x + .5f) * n / SR - .5f, (z + .5f) * n / SR - .5f) > .42f; }); return o;
         }
         /// <summary>Roads as they go into the course file: cut where they would run over a green, a tee, a bunker or water.</summary>

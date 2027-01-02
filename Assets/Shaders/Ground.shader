@@ -98,6 +98,9 @@ Shader "HomeRange/Ground"
                 half lace = Noise(xz * 1.1 + t * .35) * .55h + Noise(xz * 3.3 - t * .5) * .3h + Noise(xz * 9) * .15h, roll = sin(_Time.y * .55 + Noise(xz * .06) * 9 + Noise(xz * .25) * 2) * .5h + .5h, foam = surf * smoothstep(.40h, .85h, lace + roll * .22h) * .8h + sea * (1 - surf) * smoothstep(.80h, .86h, Noise(xz * .5 + _GWind.xy * -t) * .6h + lace * .5h) * saturate(_GWind.z * 2 - .5h) * (1 - calm);
                 w0 = lerp(w0, half3(.75, .78, .78) * (SampleSH(half3(0, 1, 0)) + l.color * l.shadowAttenuation * saturate(l.direction.y) * .8h), saturate(foam) * .85h); return w0 + (1 - saturate(foam)) * l.color * l.shadowAttenuation * pow(saturate(dot(r, l.direction)), 220) * 2;
             }
+            // Where no more blades are drawn, the ground itself looks like standing tall grass: the colour of its upper half, lighter and darker where it stands thick or thin
+            TEXTURE2D(_GTuft); SAMPLER(sampler_GTuft); float4 _GReach, _GBlade[KINDS];
+            half3 Standing(float2 xz, float foot) { half clump = Noise(xz * 1.7) * .7h + Noise(xz * 6) * .3h, fine = Noise(xz * float2(19, 23)) - .5h; return KindColor(11, xz, foot) * half3(1.45, 1.26, 1.0) * (1 + (clump - .5h) * .5h * saturate(1.6 - foot * .5) + fine * .45h * saturate(1.3 - foot * 6)); }
             half4 Frag(V i) : SV_Target
             {
                 float2 xz = i.ws.xz, uv = (xz - _GLand.xy) / _GLand.z, ddx1 = ddx(xz), ddy1 = ddy(xz); float foot = max(length(ddx1), length(ddy1)), cell = _GLand.z / _GTall.w;
@@ -142,11 +145,12 @@ Shader "HomeRange/Ground"
                 }
                 grit = grit * bare + over.x; dewy = dewy * bare + mown.x + mown.y * .6h + (mown.z + over.z) * .3h;
                 if (gone > 0) { half4 g = SAMPLE_TEXTURE2D(_GFar, sampler_GFar, uv); col = lerp(col, Patchy(g.rgb, g.a, xz) * (1 - .3h * _GWind.w), gone); }
+                half stands = SAMPLE_TEXTURE2D(_GTuft, sampler_GTuft, uv).r * bare * saturate(_GBlade[11].x * 3 - .2) * smoothstep(.62, 1, distance(i.ws, _WorldSpaceCameraPos) / _GReach.x); if (stands > .01h) { col = lerp(col, Standing(xz, foot), stands); bump *= 1 - .7h * stands; } else stands = 0;
                 // Banks: no grass holds where they are steep, and by the water the ground is damp
                 half beside = smoothstep(-.98, -.5, shore.x * _GTall.w / (4 * _GLand.z)), past; float4 cliff; half steep = RockAt(i.ws, foot, cliff, past) * (1 - over.x - over.y - over.z); steep = max(steep, beside * smoothstep(.76h, .6h, n0.y)); [branch] if (steep > .02h)
                 {
                     // Between grass and rock lies a hand of dark earth, in the shadow of the turf that hangs over it
-                    half3 s5 = Stone(i.ws, n0, cliff, foot, bend); half earth = (1 - smoothstep(.0h, .075h, past)) * step(0, past) * saturate(1.5 - foot * 3); s5 = lerp(s5, half3(.075, .052, .030) * (.7h + .6h * Noise(xz * 5)), earth * .8h); col = lerp(col, s5, steep); bump *= 1 - steep; bend *= steep; shine *= 1 - steep;
+                    half3 s5 = Stone(i.ws, n0, cliff, foot, bend); half earth = (1 - smoothstep(.0h, .075h, past)) * step(0, past) * saturate(1.5 - foot * 3); s5 = lerp(s5, half3(.075, .052, .030) * (.7h + .6h * Noise(xz * 5)), earth * .8h); col = lerp(col, s5, steep); stands *= 1 - steep; bump *= 1 - steep; bend *= steep; shine *= 1 - steep;
                 }
                 float damp = shore.x + (Noise(xz * 2.3) - .5) * .16 * gap; half mud = smoothstep(-.34, -.03, damp); col = lerp(col, lerp(col * .55h, half3(.062, .05, .032), .45h * (1 - steep)), mud); shine += mud * .35h;
                 // By the sea: rock that stays dark and wet as high as the waves reach, sand the water has just left, and the foam that runs up the beach
@@ -170,17 +174,17 @@ Shader "HomeRange/Ground"
                 half3 wetting = 0; half film1 = 0; [branch] if (dewy + grit > .01h)
                 {
                     half3 v = GetWorldSpaceNormalizeViewDir(i.ws), hv; Light l = SunAt(i.ws); hv = normalize(l.direction + v); half3 sun = l.color * l.shadowAttenuation * saturate(l.direction.y * 6); half nv = saturate(dot(n, v)), nh = saturate(dot(n, hv));
-                    [branch] if (dewy > .01h) { half3 broad = normalize(n0 + (n - n0) * .5h); float3 r = reflect(-v, broad); r.y = abs(r.y); film1 = dewy * (.014h + .22h * pow(1 - saturate(dot(broad, v)), 4.5)) * ao; wetting = min(SAMPLE_TEXTURECUBE_LOD(_WSky, sampler_WSky, r, 4.5).rgb, 1.6) * film1 + sun * dewy * (pow(nh, 14) * .055h + pow(nh, 60) * .10h) * lerp(1, .35h + 1.3h * Noise(xz * 70), saturate(1.5 - foot * 60)); if (_WFull > .5 && foot < .03) wetting += sun * dewy * Glints(xz, n0, hv, foot, .006, .22h, .8h) * 1.3h * saturate(2 - foot * 70); }
-                    [branch] if (grit > .01h && _WFull > .5 && foot < .2) wetting += sun * grit * saturate(dot(n, l.direction) * 5) * smoothstep(.4h, .95h, l.shadowAttenuation) * Glints(xz, n, hv, foot, .005, .4h, 1.0h) * 7.0h;
+                    [branch] if (dewy > .01h) { half3 broad = normalize(n0 + (n - n0) * .5h); float3 r = reflect(-v, broad); r.y = abs(r.y); film1 = dewy * (.014h + .22h * pow(1 - saturate(dot(broad, v)), 4.5)) * ao; wetting = min(SAMPLE_TEXTURECUBE_LOD(_WSky, sampler_WSky, r, 4.5).rgb, 1.6) * film1 + sun * dewy * (pow(nh, 14) * .055h + pow(nh, 60) * .10h) * lerp(1, .35h + 1.3h * Noise(xz * 70), saturate(1.5 - foot * 60)); if (_WFull > .5 && foot < .03) wetting += Glint(sun, dewy * Glints(xz, n0, hv, foot, .006, .22h, .8h) * 2.0h * saturate(2 - foot * 70), .60h); }
+                    [branch] if (grit > .01h && _WFull > .5 && foot < .2) wetting += Glint(sun, grit * saturate(dot(n, l.direction) * 5) * smoothstep(.4h, .95h, l.shadowAttenuation) * Glints(xz, n, hv, foot, .005, .4h, 1.0h) * 2.5h, .85h);
                 }
                 [branch] if (_Ultra > .5)
                 {
                     // Under trees: less sky, thinner turf, old leaves between the blades
                     half shade = Canopy(xz) * saturate(1 - over.x - over.y - over.z), old = smoothstep(.45h, .95h, shade + (Noise(xz * .9) - .5h) * .5h) * bare; half3 leaf = lerp(half3(.115, .078, .040), half3(.060, .044, .026), Noise(xz * 7.3)) * (.75h + .5h * Noise(xz * 23)); col = lerp(col, leaf, old * .55h * (1 - steep)); Light l = SunAt(i.ws); half s = l.shadowAttenuation, small = lerp(1, Contact(i.cs), .85h);
                     half3 v = GetWorldSpaceNormalizeViewDir(i.ws), hv = normalize(l.direction + v); half sh = saturate(shine + _GWind.w * .3h), d = saturate(dot(n, l.direction) * .92h + .08h), sp = pow(saturate(dot(n, hv)), lerp(18, 90, sh)) * sh * d, rim = pow(1 - saturate(dot(n, v)), 5) * sh; half3 u = (col * d + sp * .5h) * l.color * s * small * lerp(1, ao, .4h) + col * SampleSH(n) * ao * (1 - .62h * Canopy(xz)) + SampleSH(half3(0, 1, 0)) * rim * .12h;
-                    if (glaze > .01h) { float3 r = reflect(-v, n); r.y = abs(r.y); u = lerp(u, min(SAMPLE_TEXTURECUBE_LOD(_WSky, sampler_WSky, r, 2.5).rgb, 2.5), glaze * (.02h + .98h * pow(1 - saturate(dot(n, v)), 5)) * ao); } u = u * (1 - film1) + wetting; return half4(MixFog(u, i.fog), 1);
+                    if (glaze > .01h) { float3 r = reflect(-v, n); r.y = abs(r.y); u = lerp(u, min(SAMPLE_TEXTURECUBE_LOD(_WSky, sampler_WSky, r, 2.5).rgb, 2.5), glaze * (.02h + .98h * pow(1 - saturate(dot(n, v)), 5)) * ao); } if (stands > .01h) u += col * l.color * s * small * stands * pow(saturate(dot(-v, l.direction)), 5) * .75h * half3(1.05, 1, .45); u = u * (1 - film1) + wetting; return half4(MixFog(u, i.fog), 1);
                 }
-                half3 lit = GroundLight(col, n, i.ws, ao, saturate(shine + _GWind.w * .3h)); [branch] if (glaze > .01h) { half3 v = GetWorldSpaceNormalizeViewDir(i.ws); float3 r = reflect(-v, n); r.y = abs(r.y); lit = lerp(lit, min(SAMPLE_TEXTURECUBE_LOD(_WSky, sampler_WSky, r, 2.5).rgb, 2.5), glaze * (.02h + .98h * pow(1 - saturate(dot(n, v)), 5)) * ao); } /* wet sand mirrors the sky */ lit = lit * (1 - film1) + wetting; return half4(MixFog(lit, i.fog), 1);
+                half3 lit = GroundLight(col, n, i.ws, ao, saturate(shine + _GWind.w * .3h)); [branch] if (stands > .01h) { Light l = SunAt(i.ws); lit += col * l.color * l.shadowAttenuation * stands * pow(saturate(dot(-GetWorldSpaceNormalizeViewDir(i.ws), l.direction)), 5) * .6h; } /* the sun behind tall grass shines through its tips */ [branch] if (glaze > .01h) { half3 v = GetWorldSpaceNormalizeViewDir(i.ws); float3 r = reflect(-v, n); r.y = abs(r.y); lit = lerp(lit, min(SAMPLE_TEXTURECUBE_LOD(_WSky, sampler_WSky, r, 2.5).rgb, 2.5), glaze * (.02h + .98h * pow(1 - saturate(dot(n, v)), 5)) * ao); } /* wet sand mirrors the sky */ lit = lit * (1 - film1) + wetting; return half4(MixFog(lit, i.fog), 1);
             }
             ENDHLSL
         }

@@ -40,6 +40,8 @@ This is practical advice, not legal advice.
 
 > Map data © OpenStreetMap contributors, available under the Open Database License. Ground heights and photos: US Geological Survey.
 
+For a course in Scotland, the second sentence is: Ground height: lidar surveys for Scotland, © Crown copyright Scottish Government, Open Government Licence v3.0.
+
 The [OpenStreetMap copyright page](https://www.openstreetmap.org/copyright) explains what the license asks for when you share data made from the map.
 
 **Names and logos.** The names and logos of real courses often belong to their owners. For a course you publish, use a name of your own and say "inspired by" in the description. Leave out logos.

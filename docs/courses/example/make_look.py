@@ -44,25 +44,29 @@ def ground(path, color, contrast, seed, size=256):
 
 
 class Model:
-    """A small writer for .glb files. y is up, one unit is a metre, and 0, 0, 0 is the foot of the thing."""
+    """A small writer for .glb files. y is up, one unit is a metre, and 0, 0, 0 is the foot of the thing.
+    Set level to 1, 2 or 3 before adding faces to fill the simpler models for farther away."""
 
     def __init__(self):
-        self.parts, self.materials, self.images = [], [], []
+        self.parts, self.materials, self.images, self.level = {}, [], [], 0
 
-    def material(self, name, color=(1, 1, 1), picture=None, cut=False, rough=.9):
+    def material(self, name, color=(1, 1, 1), picture=None, cut=False, rough=.9, bumps=None):
         m = dict(name=name, doubleSided=True, pbrMetallicRoughness=dict(baseColorFactor=[*color, 1], metallicFactor=0, roughnessFactor=rough))
         if picture:
             self.images.append(picture)
             m["pbrMetallicRoughness"]["baseColorTexture"] = dict(index=len(self.images) - 1)
+        if bumps:
+            self.images.append(bumps)
+            m["normalTexture"] = dict(index=len(self.images) - 1, scale=1)
         if cut:
             m.update(alphaMode="MASK", alphaCutoff=.5)
         self.materials.append(m)
-        self.parts.append(([], [], [], []))
         return len(self.materials) - 1
 
-    def face(self, m, corners, normals=None, uv=((0, 1), (1, 1), (1, 0), (0, 0))):
-        """Four corners, counter-clockwise when seen from the front."""
-        p, n, t, f = self.parts[m]
+    def face(self, m, corners, normals=None, uv=((0, 1), (1, 1), (1, 0), (0, 0)), wind=None):
+        """Four corners, counter-clockwise when seen from the front. wind: for each corner how far it goes with the wind
+        (0 the foot of the trunk, 1 the tips), how much it flutters, and how light it is in the crown, all from 0 to 1."""
+        p, n, t, f, w = self.parts.setdefault(self.level, {}).setdefault(m, ([], [], [], [], []))
         a, b, c = corners[:3]
         u, v = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
         k = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
@@ -71,6 +75,8 @@ class Model:
         p += corners
         n += normals or [[q / long for q in k]] * 4
         t += uv
+        w += wind or [(0, 0, 1)] * 4
+        self.windy = getattr(self, "windy", False) or wind is not None
         f += [s, s + 1, s + 2, s, s + 2, s + 3]
 
     def box(self, m, x0, y0, z0, x1, y1, z1):
@@ -79,17 +85,17 @@ class Model:
                   ((0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0)), ((0, 1, 1), (1, 1, 1), (1, 1, 0), (0, 1, 0)), ((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1))):
             self.face(m, [c(*p) for p in q])
 
-    def post(self, m, low, r0, high, r1, sides=10):
-        """A round post that gets thinner, with a lid."""
+    def post(self, m, low, r0, high, r1, sides=10, wind=None):
+        """A round post that gets thinner, with a lid. wind: what its lower and its upper end have."""
         ring = lambda y, r, i: (r * math.cos(2 * math.pi * i / sides), y, -r * math.sin(2 * math.pi * i / sides))
         for i in range(sides):
             n = [ring(0, 1, i), ring(0, 1, i + 1)]
             self.face(m, [ring(low, r0, i), ring(low, r0, i + 1), ring(high, r1, i + 1), ring(high, r1, i)], [n[0], n[1], n[1], n[0]],
-                      ((i / sides, 1), ((i + 1) / sides, 1), ((i + 1) / sides, 0), (i / sides, 0)))
-            self.face(m, [(0, high, 0), ring(high, r1, i), ring(high, r1, i + 1), (0, high, 0)])
+                      ((i / sides, 1), ((i + 1) / sides, 1), ((i + 1) / sides, 0), (i / sides, 0)), wind and [wind[0], wind[0], wind[1], wind[1]])
+            self.face(m, [(0, high, 0), ring(high, r1, i), ring(high, r1, i + 1), (0, high, 0)], wind=wind and [wind[1]] * 4)
 
     def save(self, path):
-        blob, views, access, prims = bytearray(), [], [], []
+        blob, views, access = bytearray(), [], []
 
         def put(data, target=None):
             while len(blob) % 4:
@@ -102,15 +108,21 @@ class Model:
             flat = [v for r in rows for v in r] if kind != "SCALAR" else rows
             access.append(dict(bufferView=put(struct.pack(f"<{len(flat)}{code}", *flat), target), componentType=5126 if code == "f" else 5125, count=len(rows), type=kind, **more))
             return len(access) - 1
-        for i, (p, n, t, f) in enumerate(self.parts):
-            box = dict(min=[min(v[k] for v in p) for k in range(3)], max=[max(v[k] for v in p) for k in range(3)])
-            prims.append(dict(attributes=dict(POSITION=numbers(p, "VEC3", "f", 34962, **box), NORMAL=numbers(n, "VEC3", "f", 34962), TEXCOORD_0=numbers(t, "VEC2", "f", 34962)),
-                              indices=numbers(f, "SCALAR", "I", 34963), material=i))
+        name = os.path.splitext(os.path.basename(path))[0]
+        meshes = []
+        for level, parts in sorted(self.parts.items()):
+            prims = []
+            for i, (p, n, t, f, w) in sorted(parts.items()):
+                box = dict(min=[min(v[k] for v in p) for k in range(3)], max=[max(v[k] for v in p) for k in range(3)])
+                data = dict(POSITION=numbers(p, "VEC3", "f", 34962, **box), NORMAL=numbers(n, "VEC3", "f", 34962), TEXCOORD_0=numbers(t, "VEC2", "f", 34962))
+                if getattr(self, "windy", False):
+                    data["_WIND"] = numbers(w, "VEC3", "f", 34962)
+                prims.append(dict(attributes=data, indices=numbers(f, "SCALAR", "I", 34963), material=i))
+            meshes.append(dict(name=f"{name}_LOD{level}" if len(self.parts) > 1 else name, primitives=prims))
         images = [dict(bufferView=put(d), mimeType="image/png") for d in self.images]
         while len(blob) % 4:
             blob.append(0)
-        name = os.path.splitext(os.path.basename(path))[0]
-        doc = dict(asset=dict(version="2.0"), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(name=name, mesh=0)], meshes=[dict(name=name, primitives=prims)],
+        doc = dict(asset=dict(version="2.0"), scene=0, scenes=[dict(nodes=list(range(len(meshes))))], nodes=[dict(name=q["name"], mesh=i) for i, q in enumerate(meshes)], meshes=meshes,
                    materials=self.materials, accessors=access, bufferViews=views, buffers=[dict(byteLength=len(blob))])
         if images:
             doc.update(images=images, samplers=[{}], textures=[dict(source=i, sampler=0) for i in range(len(images))])
@@ -130,8 +142,18 @@ def flag(x, y, w=310, h=210):
     return (224, 178, 60, 255) if y < 14 or y > h - 15 else (18, 42, 92, 255)
 
 
+def bumps(size, high, strength):
+    """A normal map (OpenGL style) from a picture of heights: high(x, y) from 0 to 1."""
+    def pixel(x, y):
+        dx, dy = [(high((x + a) % size, (y + b) % size) - high((x - a) % size, (y - b) % size)) * strength for a, b in ((1, 0), (0, 1))]
+        k = math.sqrt(dx * dx + dy * dy + 1)
+        return ((.5 - .5 * dx / k) * 255, (.5 + .5 * dy / k) * 255, (.5 + .5 / k) * 255, 255)
+    return png(None, size, size, pixel)
+
+
 def tree(path):
-    """A round tree in autumn colors, about 9 metres high: a trunk, a few limbs, and cards with a picture of leaves."""
+    """A round tree in autumn colors, about 9 metres high: a trunk, a few limbs, and cards with a picture of leaves. Four levels:
+    fewer and larger cards each time, and two crossed pictures for far away."""
     rng = random.Random(5)
     spots = [(rng.uniform(14, 114), rng.uniform(14, 114), rng.uniform(9, 15), rng.random()) for _ in range(46)]
 
@@ -141,23 +163,47 @@ def tree(path):
             if abs(u) / r + (v / r) ** 2 < .8:
                 return (205 + 40 * c, 92 + 70 * c, 28 + 14 * c, 255)
         return (200, 100, 30, 0)
-    bark = seamless(64, 16, 3)
+    grain = seamless(64, 16, 3)
+    bark = lambda x, y: grain(x, y // 4)
+    crown = [(64 + 48 * r * math.cos(a), 62 + 52 * r * math.sin(a), rng.uniform(6, 11), rng.random()) for r, a in ((rng.random() ** .5, rng.uniform(0, 2 * math.pi)) for _ in range(150))]
+
+    def far(x, y):
+        # 128 by 192 dots for 7.6 by 9.4 metres
+        for a, b, r, c in crown:
+            if (x - a) ** 2 + (y - b) ** 2 < r * r:
+                return [v * (1.02 - .0035 * y) for v in (205 + 40 * c, 92 + 70 * c, 28 + 14 * c)] + [255]
+        return (112, 92, 74, 255) if abs(x - 64) < 4 and y > 60 else (200, 100, 30, 0)
     m = Model()
-    wood = m.material("bark", picture=png(None, 64, 64, lambda x, y: [v * (.6 + .6 * bark(x, y // 4)) for v in (112, 92, 74)] + [255]))
+    wood = m.material("bark", picture=png(None, 64, 64, lambda x, y: [v * (.6 + .6 * bark(x, y)) for v in (112, 92, 74)] + [255]), bumps=bumps(64, bark, 1.5))
     leaves = m.material("leaves", picture=png(None, 128, 128, leaf), cut=True)
-    m.post(wood, 0, .26, 4.5, .17)
-    m.post(wood, 4.5, .17, 7.6, .05)
+    picture = m.material("leaves far", picture=png(None, 128, 192, far), cut=True)
+    # The trunk is stiff: it hardly moves below and a little at the top. Leaves go with the wood at their height, and farther the more they stand out.
+    trunk = lambda y: .5 * math.tanh(2 * 6.7e-4 * y * y / .2)
+    go = lambda x, y, z: min(1, trunk(y) + .5 * math.tanh(.27 * math.hypot(x, z)))
+    cards = []
     for _ in range(330):
         a, up, r = rng.uniform(0, 2 * math.pi), rng.uniform(-1, 1), rng.uniform(.45, 1) ** .5
-        s = math.sqrt(1 - up * up)
-        x, y, z = 3.1 * r * s * math.cos(a), 5.9 + 3 * r * up, 3.1 * r * s * math.sin(a)
-        t, tilt, half = rng.uniform(0, math.pi), rng.uniform(-.5, .5), rng.uniform(.55, .85)
-        u = (math.cos(t) * half, 0, math.sin(t) * half)
-        v = (math.sin(t) * math.sin(tilt) * half, math.cos(tilt) * half, -math.cos(t) * math.sin(tilt) * half)
-        out = (x, y - 5.2, z)
-        k = math.sqrt(sum(q * q for q in out)) or 1
-        # All corners face away from the middle of the crown: that lights the leaves as one round shape
-        m.face(leaves, [tuple((x, y, z)[i] + p * u[i] + q * v[i] for i in range(3)) for p, q in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [tuple(q / k for q in out)] * 4)
+        cards.append((a, up, r, rng.uniform(0, math.pi), rng.uniform(-.5, .5), rng.uniform(.55, .85)))
+    for level, (sides, every, grow) in enumerate(((10, 1, 1), (6, 3, 1.5), (4, 9, 2.3))):
+        m.level = level
+        m.post(wood, 0, .26, 4.5, .17, sides, ((0, 0, 1), (trunk(4.5), 0, 1)))
+        m.post(wood, 4.5, .17, 7.6, .05, sides, ((trunk(4.5), 0, 1), (trunk(7.6), 0, .6)))
+        for a, up, r, t, tilt, half in cards[::every]:
+            s = math.sqrt(1 - up * up)
+            x, y, z = 3.1 * r * s * math.cos(a), 5.9 + 3 * r * up, 3.1 * r * s * math.sin(a)
+            half *= grow
+            u = (math.cos(t) * half, 0, math.sin(t) * half)
+            v = (math.sin(t) * math.sin(tilt) * half, math.cos(tilt) * half, -math.cos(t) * math.sin(tilt) * half)
+            out = (x, y - 5.2, z)
+            k = math.sqrt(sum(q * q for q in out)) or 1
+            # The lower edge hangs on the twig, the upper edge flutters. Cards deep in the crown are darker.
+            w = [(go(x, y, z), f, .5 + .5 * r) for f in (0, 0, 1, 1)]
+            # All corners face away from the middle of the crown: that lights the leaves as one round shape
+            m.face(leaves, [tuple((x, y, z)[i] + p * u[i] + q * v[i] for i in range(3)) for p, q in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [tuple(q / k for q in out)] * 4, wind=w)
+    m.level = 3
+    for a in (0, math.pi / 2):
+        x, z = 3.8 * math.cos(a), 3.8 * math.sin(a)
+        m.face(picture, [(-x, 0, -z), (x, 0, z), (x, 9.4, z), (-x, 9.4, -z)], [(0, .6, .8), (0, .6, .8), (0, 1, 0), (0, 1, 0)], wind=[(0, 0, .7), (0, 0, .7), (.6, 0, 1), (.6, 0, 1)])
     m.save(path)
 
 

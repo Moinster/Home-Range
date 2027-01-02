@@ -8,7 +8,7 @@ You can build a golf course for Home Range and play it like the ones that come w
 
 | You want to | Start here | You need |
 |---|---|---|
-| Play a real course in the United States | [Add a real course](#add-a-real-course) | An internet connection |
+| Play a real course in the United States or Scotland | [Add a real course](#add-a-real-course) | An internet connection |
 | Design a course of your own | [Your first course](#your-first-course) | Blender (free) or Unity |
 | Describe changes in words | [Build with an AI agent](ai-agent.md) | An AI agent that supports MCP, such as Claude Code |
 | Generate a course from a script | [Course files and scripts](course-files.md) | Python or any other language |
@@ -19,6 +19,8 @@ You can mix them. A real course can be changed in Blender, and a course from a s
 
 - [Design in Blender or Unity](blender-and-unity.md): move and draw shapes, sculpt the ground, add holes and models
 - [Give a course its own look](own-look.md): your own flags, tee markers, grass, sand, trees and objects
+- [Tree files](tree-files.md): levels of detail, wind and bark relief for trees you model yourself
+- [Share pieces between courses](library.md): one library of trees, plants, buildings and objects for all your courses
 - [Build with an AI agent](ai-agent.md): how to connect one, what it can do, and its limits
 - [Course files and scripts](course-files.md): what is in a course folder, with a script that makes a small course
 - [Design guide](design-guide.md): sizes and advice for holes that play well
@@ -44,11 +46,11 @@ You now have flat land with plain holes. Each has Back, Middle and Front tees, a
 
 What it needs:
 
-- The course is in the United States. Ground heights come from the US Geological Survey.
+- The course is in the United States or Scotland. Ground heights come from the US Geological Survey, or from the Scottish Government's laser surveys, which don't cover all of Scotland.
 - Its holes are drawn on [OpenStreetMap](https://www.openstreetmap.org). If they are not, anyone can add them there, and you can try again once the map is updated.
 - It is no more than about 3 km across.
 
-Trees are found in the photo, so some will be missing or out of place. Buildings have the right outline, but their walls and roofs are made up. Bunkers and greens are only as exact as the map.
+Trees are found in the photo, so some will be missing or out of place. For Scotland there is no free photo: trees and gorse are found by laser instead, which is more exact, and the picture of the course is the drawn map. Buildings have the right outline, but their walls and roofs are made up. Bunkers and greens are only as exact as the map.
 
 To change the course later, use **Change** for the scorecard and **Design** for everything else.
 

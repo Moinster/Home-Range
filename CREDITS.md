@@ -7,7 +7,7 @@ Home Range is under the [MIT license](LICENSE), except for what is listed here w
 - Coast to Coast: ground heights are based on data from the **U.S. Geological Survey** (3D Elevation Program), which is in the public domain.
 - Summit Falls, Woodward Oaks and Lantern Point are made up and use no map data.
 - Granite Lake is made up. The shape of its far peaks is based on elevation data from the U.S. Geological Survey, by way of the [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS.
-- **Add a course** in the game loads OpenStreetMap, USGS and USDA data when you ask it to. The same terms apply to courses made that way.
+- **Add a course** in the game loads OpenStreetMap, USGS and USDA data when you ask it to. For a course in Scotland it loads lidar surveys, **© Crown copyright Scottish Government**, under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The same terms apply to courses made that way.
 
 ## Art
 - Sky, rough, woodland floor, leaves, grass tufts and firs are from [Poly Haven](https://polyhaven.com) (CC0, public domain).

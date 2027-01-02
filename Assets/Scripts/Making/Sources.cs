@@ -88,6 +88,18 @@ namespace HomeRange.Making
             }
             return a;
         }
+        /// <summary>One block of a big height file, little end first, unpacked.</summary>
+        public static float[] Block(byte[] b, int at, int len, int pack, int guess, int tw, int th)
+        {
+            byte[] d; int size = tw * th * 4; if (pack == 1) { d = new byte[size]; Array.Copy(b, at, d, 0, Math.Min(len, size)); } else if (pack == 5) d = Lzw(b, at, len, size); else if (pack == 8 || pack == 32946) using (var z = new DeflateStream(new MemoryStream(b, at + 2, len - 2), CompressionMode.Decompress)) using (var m = new MemoryStream()) { z.CopyTo(m); d = m.ToArray(); if (d.Length < size) Array.Resize(ref d, size); } else throw new Exception("The height file is packed in a way this app can't read.");
+            var a = new float[tw * th]; if (guess == 1) { Buffer.BlockCopy(d, 0, a, 0, size); return a; } if (guess != 3) throw new Exception("The height file is in a form this app can't read."); var four = new byte[4]; for (int y = 0; y < th; y++) { int o = y * tw * 4; for (int i = 1; i < tw * 4; i++) d[o + i] += d[o + i - 1]; for (int x = 0; x < tw; x++) { four[3] = d[o + x]; four[2] = d[o + tw + x]; four[1] = d[o + 2 * tw + x]; four[0] = d[o + 3 * tw + x]; a[y * tw + x] = BitConverter.ToSingle(four, 0); } } return a;
+        }
+        /// <summary>Writes heights as a plain TIFF that Read understands.</summary>
+        public static void Write(string file, float[] a, int w, int h)
+        {
+            using var f = new BinaryWriter(File.Create(file)); f.Write((ushort)0x4949); f.Write((ushort)42); f.Write(8u); var t = new (ushort id, ushort type, uint v)[] { (256, 4, (uint)w), (257, 4, (uint)h), (258, 3, 32), (259, 3, 1), (262, 3, 1), (273, 4, 138), (277, 3, 1), (278, 4, (uint)h), (279, 4, (uint)(w * h * 4)), (339, 3, 3) }; f.Write((ushort)t.Length); foreach (var (id, type, v) in t) { f.Write(id); f.Write(type); f.Write(1u); f.Write(v); } f.Write(0u); f.Write((ushort)0); f.Write((ushort)0);
+            var b = new byte[w * h * 4]; Buffer.BlockCopy(a, 0, b, 0, b.Length); f.Write(b);
+        }
         static byte[] Lzw(byte[] b, int at, int len, int size)
         {
             var o = new byte[size]; int n = 0, bits = 9, next = 258, old = -1; uint hold = 0; int have = 0; var from = new int[4097]; var long_ = new int[4097]; int end = at + len;

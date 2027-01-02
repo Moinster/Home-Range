@@ -13,6 +13,8 @@ The look of the ground never changes how a ball bounces or rolls. That comes fro
 3. Press **Check the look**. It says what it found and what is wrong.
 4. Play the course. It doesn't have to be built again.
 
+Trees, buildings and objects that more than one course can use are better kept in the [library](library.md). **Add from the library** copies them here.
+
 To see a finished example, run [example/make_look.py](example/make_look.py) on a copy of one of your courses. It needs Python 3 and nothing else, and it replaces files of the same name in the look folder. In PowerShell, from this folder:
 
 ```powershell
@@ -110,15 +112,26 @@ When do you use `HR own`, and when a plain model? Use `HR own` for anything that
 - **A putt** rolls past objects without touching them, and the flag is taken out when you putt.
 - A ball that stops in or under something solid is moved to open ground beside it. Branches above head height don't count.
 
-If the game guesses wrong, say it in `look.json`: `"soft": ["my foliage"]` lists the materials a ball falls through, `"hold"` says how well leaves stop a ball (1 for a tree, 4 for a dense bush, 0 for not at all), and `"sway": false` keeps an object still in the wind.
+If the game guesses wrong, say it in `look.json`: `"soft": ["my foliage"]` lists the materials a ball falls through, `"hold"` says how well leaves stop a ball (1 for a tree, 4 for a dense bush, 0 for not at all), and `"sway": false` keeps an object still in the wind. `"sway"` can also be a number from 0 to 1: how freely a plant moves compared with what the game would pick.
 
 ## Models
 
 - `.glb` files, 1 unit is 1 metre, y is up in the file. Blender turns that the right way by itself.
 - The foot is at 0, 0, 0. A flagstick stands in the middle of the hole.
-- Color, color picture, metal, roughness, glow and cut-out transparency come across, as for [other models](blender-and-unity.md#your-own-models). Things that move in the wind use only color, color picture and cut-out.
+- Color, color picture, metal, roughness, glow and cut-out transparency come across, as for [other models](blender-and-unity.md#your-own-models). Things that move in the wind use only color, color picture and cut-out, and their wood can have a normal map.
 - Keep a tree under about 20,000 triangles, and under 5,000 if there are hundreds. A few hundred leaf cards with a picture of a twig look better than single leaves.
-- From far away the game shows a picture that it makes of your tree. To use simpler models of your own instead, name the parts of the model with `LOD0`, `LOD1` and `LOD2` at the end.
+- From far away the game shows a picture that it makes of your tree. To use simpler models of your own instead, name the parts of the model with `LOD0`, `LOD1`, `LOD2` and `LOD3` at the end. Two to four levels work, and the last one is the one for far away. Trees and plants fade from one level to the next.
+
+## Trees and plants in the wind
+
+- Trees and plants higher than 2.5 metres sway like the game's own trees: stiff trunk, loose tips. Lower ones bend in the same gusts as the grass. Objects without leaves stand still.
+- You don't have to do anything for this. The game works it out from the height and from the distance to the trunk.
+- To say it yourself, give the corners of a tree an attribute called `_WIND` with three numbers from 0 to 1: how far the place goes with the wind (0 at the foot of the trunk, 1 at the loosest tips), how much it flutters (leaves only), and how light it is in the crown (1 outside, about 0.5 deep inside). Small plants don't use it.
+- Blender only writes it if **Attributes** is ticked under Data, Mesh in the export window.
+- `tree` in [example/make_look.py](example/make_look.py) makes a tree with four levels, bark with a normal map, and `_WIND`.
+- [Tree files](tree-files.md) has the exact names, values, distances and limits.
+
+These things, a fourth level and normal maps on bark need version 1.1 or later. Older versions leave them out and show the rest.
 
 ## Rights
 
