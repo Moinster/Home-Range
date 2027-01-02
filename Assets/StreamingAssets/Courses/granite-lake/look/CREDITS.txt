@@ -1,5 +1,20 @@
 Granite Lake: sources
-Scanned models and textures: Poly Haven (polyhaven.com), CC0
-More textures (bark, leaves, grass): ambientCG (ambientcg.com), CC0
-Shape of the far peaks: elevation data from the US Geological Survey, by way of AWS Terrain Tiles
-No CC-BY material was used, so no credit is required. The land, lodge, aspens, signs, flag and course are made for this course.
+
+Everything used here is CC0 (public domain). No credit is required; this list says where each model comes from.
+
+Trees
+- aspen_a to aspen_e: made for this course by script. Leaves from leaf photos by ambientCG (LeafSet006, LeafSet007). Bark painted by script, with grain from "Bark Brown 01" by Rob Tuytel (Poly Haven) and Bark001 (ambientCG).
+- fir_a, fir_b, fir_spire, lodge_a, lodge_b: made from the scanned model "Fir Tree 01" by Rob Tuytel (photography) and Rico Cilliers (modeling), Poly Haven. Reshaped, recolored and made lighter for the game. Upper trunks use "Bark Brown 02" by Rob Tuytel (Poly Haven).
+- young_a, young_b, young_c: made from the scanned model "Fir Sapling Medium" by Rob Tuytel (photography) and Rico Cilliers (modeling), Poly Haven. Made lighter for the game.
+- Files ending in _w are lighter versions of the same trees for deep in the woods.
+
+Plants (Poly Haven models, recolored and made lighter for the game)
+- fern_a, fern_b: "Fern 02" by Rob Tuytel (scanning) and Rico Cilliers (modeling)
+- bush_a, bush_b: "Shrub 02" by Rico Cilliers
+- tuft_a: "Grass Medium 02" by Rico Cilliers
+
+Rocks, logs, stumps, barrel, fire pit and picnic table: models from Poly Haven (polyhaven.com), made lighter for the game.
+Bench and fallen leaves: made for this course, with textures from Poly Haven and ambientCG (ambientcg.com).
+Ground pictures: Poly Haven and ambientCG.
+Shape of the far peaks: elevation data from the US Geological Survey, by way of AWS Terrain Tiles.
+The land, lodge, signs, flag, tee markers and course were made for this course.

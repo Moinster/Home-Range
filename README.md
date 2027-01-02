@@ -14,6 +14,10 @@ I started with a simple web page, to see if I could build my own range software.
 
 ## What's new
 
+**1.1.1, January 2027**
+
+- **Granite Lake has new versions of its trees and plants**, with four levels of detail. The trees have their own wind, and the ones near play have relief on their bark. The course runs about twice as fast on my PC on Medium and High. The holes haven't changed.
+
 **1.1, January 2027**
 
 - **Trees** sway as a whole in the wind, with stiff trunks and loose tips, and have relief on their bark. They fade from one level of detail to the next instead of popping.
@@ -136,7 +140,7 @@ You need Windows 10 or 11, 64 bit, and a graphics card that supports DirectX 11.
 
 | Course | Low (F1) | Medium (F2) | High (F3) | Ultra (F4) |
 |---|---|---|---|---|
-| Granite Lake | 91 to 214 | 40 to 100 | 23 to 88 | 12 to 43 |
+| Granite Lake | 99 to 209 | 80 to 189 | 59 to 161 | 46 to 98 |
 | Coast to Coast | 446 to 687 | 291 to 403 | 226 to 270 | 69 to 89 |
 | Summit Falls | 465 to 807 | 243 to 374 | 146 to 277 | 64 to 134 |
 | Woodward Oaks | 535 to 707 | 393 to 470 | 270 to 303 | 97 to 113 |

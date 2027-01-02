@@ -11,7 +11,7 @@ Home Range is under the [MIT license](LICENSE), except for what is listed here w
 
 ## Art
 - Sky, rough, woodland floor, leaves, grass tufts and firs are from [Poly Haven](https://polyhaven.com) (CC0, public domain).
-- Granite Lake: scanned models and textures from [Poly Haven](https://polyhaven.com), and bark, leaf and grass textures from [ambientCG](https://ambientcg.com) (both CC0, public domain).
+- Granite Lake: the aspens were made for this project, with leaf and bark textures from [ambientCG](https://ambientcg.com) and [Poly Haven](https://polyhaven.com). The firs, young trees, plants and rocks are Poly Haven models, reshaped and made lighter for the game. All of these sources are CC0 (public domain). The [full list](Assets/StreamingAssets/Courses/granite-lake/look/CREDITS.txt) names each model and its authors.
 - All other models and textures were made for this project, most of them with the scripts in `tools`.
 
 ## Sounds
